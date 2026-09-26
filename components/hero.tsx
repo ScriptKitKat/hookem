@@ -6,9 +6,15 @@ export function Hero() {
     <section className="relative flex min-h-svh flex-col px-6 py-6 md:px-10">
       <header className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
         <BrandMenu />
-        <nav aria-label="Primary" className="flex items-center gap-6">
+        <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-6">
           <a href="#about" className="transition-colors hover:text-foreground">
             About
+          </a>
+          <a href="#tracks" className="transition-colors hover:text-foreground">
+            Tracks
+          </a>
+          <a href="#faq" className="transition-colors hover:text-foreground">
+            FAQ
           </a>
           <a
             href="mailto:team@hookemhacks.com?subject=Sponsorship"
