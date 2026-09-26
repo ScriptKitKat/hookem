@@ -3,7 +3,6 @@ import { ChevronDown } from 'lucide-react'
 
 const links = [
   { href: '/hacktoberfest', label: 'Hacktoberfest', className: 'text-primary hover:text-primary/80' },
-  { href: '/2027', label: "Hook 'Em Hacks 2027 Hackathon", className: 'text-foreground/80 hover:text-foreground' },
 ]
 
 export function BrandMenu() {
@@ -22,7 +21,7 @@ export function BrandMenu() {
       </Link>
 
       <div className="invisible absolute left-0 top-full z-20 pt-3 opacity-0 transition-all duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-        <ul className="flex min-w-64 flex-col gap-1 rounded-xl border border-border bg-background/90 p-2 normal-case tracking-normal shadow-2xl backdrop-blur-md">
+        <ul className="flex min-w-44 flex-col gap-1 rounded-xl border border-border bg-background/90 p-2 normal-case tracking-normal shadow-2xl backdrop-blur-md">
           {links.map((link) => (
             <li key={link.href}>
               <Link
