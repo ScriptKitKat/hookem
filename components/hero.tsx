@@ -21,7 +21,7 @@ export function Hero() {
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center pt-8">
-        <DotMatrixFlower className="aspect-[648/728] w-full max-w-xs touch-none md:max-w-md" />
+        <DotMatrixFlower className="aspect-[920/800] w-full max-w-sm touch-none md:max-w-xl" />
 
         <div className="relative -mt-20 flex flex-col items-center text-center md:-mt-28">
           <h1

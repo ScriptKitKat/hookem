@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
-const SOURCE = { src: '/images/bluebonnet.png', sx: 380, sy: 40, sw: 648, sh: 728 }
+const SOURCE = { src: '/images/bevo.png', sx: 50, sy: 110, sw: 920, sh: 800 }
 const CELL = 7
 const REVEAL_MS = 1800
 
@@ -57,25 +57,61 @@ export function DotMatrixFlower({ className }: { className?: string }) {
       sctx.drawImage(image, SOURCE.sx, SOURCE.sy, SOURCE.sw, SOURCE.sh, 0, 0, cols, rows)
       const data = sctx.getImageData(0, 0, cols, rows).data
 
+      // The source art sits on white; flood-fill from the edges so only the silhouette survives.
+      const isPaper = (idx: number) => {
+        const r = data[idx * 4]
+        const g = data[idx * 4 + 1]
+        const b = data[idx * 4 + 2]
+        return Math.min(r, g, b) > 236 && Math.max(r, g, b) - Math.min(r, g, b) < 14
+      }
+      const background = new Uint8Array(cols * rows)
+      const queue: number[] = []
+      for (let col = 0; col < cols; col++) queue.push(col, (rows - 1) * cols + col)
+      for (let row = 0; row < rows; row++) queue.push(row * cols, row * cols + cols - 1)
+      while (queue.length) {
+        const idx = queue.pop() as number
+        if (background[idx] || !isPaper(idx)) continue
+        background[idx] = 1
+        const col = idx % cols
+        if (col > 0) queue.push(idx - 1)
+        if (col < cols - 1) queue.push(idx + 1)
+        if (idx >= cols) queue.push(idx - cols)
+        if (idx < cols * (rows - 1)) queue.push(idx + cols)
+      }
+
       const offsetX = (width - cols * CELL) / 2
       const offsetY = (height - rows * CELL) / 2
       cells = []
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
-          const i = (row * cols + col) * 4
-          const r = data[i]
-          const g = data[i + 1]
-          const b = data[i + 2]
-          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-          const stray = lum < 0.05 && Math.random() < 0.004
-          if (lum < 0.05 && !stray) continue
+          const idx = row * cols + col
+          const isBackground = background[idx] === 1
+          const stray = isBackground && Math.random() < 0.004
+          if (isBackground && !stray) continue
+          let r = data[idx * 4]
+          let g = data[idx * 4 + 1]
+          let b = data[idx * 4 + 2]
+          const saturation = Math.max(r, g, b) - Math.min(r, g, b)
+          if (saturation < 40) {
+            // Cool the pale body toward the moonlit grey-blue of the reference.
+            r *= 0.62
+            g *= 0.7
+            b *= 0.74
+          }
+          if (stray) {
+            const ember = Math.random() < 0.35
+            r = ember ? 191 : 188
+            g = ember ? 87 : 215
+            b = ember ? 0 : 234
+          }
+          const lum = stray ? 0.35 : (0.299 * r + 0.587 * g + 0.114 * b) / 255
           cells.push({
             x: offsetX + col * CELL + CELL / 2,
             y: offsetY + row * CELL + CELL / 2,
-            r: stray ? 188 : r,
-            g: stray ? 215 : g,
-            b: stray ? 234 : b,
-            lum: stray ? 0.35 : lum,
+            r,
+            g,
+            b,
+            lum,
             delay: (1 - row / rows) * 0.6 + Math.random() * 0.4,
             phase: Math.random() * Math.PI * 2,
           })
@@ -149,7 +185,7 @@ export function DotMatrixFlower({ className }: { className?: string }) {
       ref={canvasRef}
       className={className}
       role="img"
-      aria-label="A Texas bluebonnet and Indian paintbrush rendered as a glowing dot matrix"
+      aria-label="Bevo the longhorn in a cowboy hat and bandana, rendered as a glowing dot matrix with burnt orange accents"
     />
   )
 }
