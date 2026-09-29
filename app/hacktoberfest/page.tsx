@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { EventPage } from '@/components/event-page'
+import { Information } from '@/components/hacktoberfest/information'
 
 export const metadata: Metadata = {
   title: "Hacktoberfest | Hook 'Em Hacks",
@@ -12,6 +13,9 @@ export default function HacktoberfestPage() {
       eyebrow="October at UT Austin"
       title={<span className="font-serif font-normal italic text-primary">Hacktoberfest</span>}
       description="A month of open-source AI building. Ship pull requests, pair with other Longhorns, and learn by contributing."
-    />
+      sections={[{ href: '#information', label: 'Information' }]}
+    >
+      <Information />
+    </EventPage>
   )
 }
