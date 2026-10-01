@@ -1,0 +1,35 @@
+import Link from 'next/link'
+import { BrandMenu } from '@/components/brand-menu'
+
+type EventPageProps = {
+  eyebrow: string
+  title: React.ReactNode
+  description: string
+}
+
+export function EventPage({ eyebrow, title, description }: EventPageProps) {
+  return (
+    <main className="flex min-h-svh flex-col px-6 py-6 md:px-10">
+      <header className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
+        <BrandMenu />
+        <Link href="/" className="transition-colors hover:text-foreground">
+          Home
+        </Link>
+      </header>
+
+      <section className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>
+        <h1 className="text-balance text-5xl font-medium leading-none tracking-tight md:text-7xl">{title}</h1>
+        <p className="max-w-md text-pretty text-sm leading-relaxed text-muted-foreground md:text-base">
+          {description}
+        </p>
+        <a
+          href="mailto:team@hookemhacks.com?subject=Join%20the%20waitlist"
+          className="mt-4 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        >
+          Get notified
+        </a>
+      </section>
+    </main>
+  )
+}

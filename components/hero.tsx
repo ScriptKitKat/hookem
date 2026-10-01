@@ -1,16 +1,22 @@
+import Link from 'next/link'
+import { BrandMenu } from '@/components/brand-menu'
 import { DotMatrixFlower } from '@/components/dot-matrix-flower'
 
 export function Hero() {
   return (
     <section className="relative flex min-h-svh flex-col px-6 py-6 md:px-10">
       <header className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
-        <a href="#" className="font-medium text-foreground">
-          {"Hook 'Em Hacks"}
-        </a>
-        <nav aria-label="Primary" className="flex items-center gap-6">
+        <BrandMenu />
+        <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-6">
           <a href="#about" className="transition-colors hover:text-foreground">
             About
           </a>
+          <a href="#faq" className="transition-colors hover:text-foreground">
+            FAQ
+          </a>
+          <Link href="/apply" className="text-primary transition-colors hover:text-primary/80">
+            Apply
+          </Link>
           <a
             href="mailto:team@hookemhacks.com?subject=Sponsorship"
             className="hidden transition-colors hover:text-foreground sm:inline"
@@ -40,13 +46,13 @@ export function Hero() {
             An AI-focused hackathon collective at The University of Texas at Austin. Bring an idea, leave with
             something that learns.
           </p>
-          <a
-            href="mailto:team@hookemhacks.com?subject=Join%20the%20waitlist"
+          <Link
+            href="/apply"
             className="rise mt-10 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background shadow-[0_0_40px_-8px] shadow-foreground/40 transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             style={{ animationDelay: '1s' }}
           >
-            Join the waitlist
-          </a>
+            Apply now
+          </Link>
         </div>
       </div>
 

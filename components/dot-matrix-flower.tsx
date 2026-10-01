@@ -49,6 +49,7 @@ export function DotMatrixFlower({ className }: { className?: string }) {
 
       const cols = Math.floor(width / CELL)
       const rows = Math.floor(height / CELL)
+      if (cols < 1 || rows < 1) return
       const sample = document.createElement('canvas')
       sample.width = cols
       sample.height = rows
