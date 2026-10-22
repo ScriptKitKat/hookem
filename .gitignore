@@ -12,6 +12,9 @@ __v0_jsx-dev-runtime.ts
 # Common ignores
 node_modules
 .next/
+data/*.sqlite*
+next-env.d.ts
+*.tsbuildinfo
 .DS_Store
 AGENTS.md
 CLAUDE.md
