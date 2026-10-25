@@ -1,12 +1,21 @@
+'use client'
+
+import { useFormStatus } from 'react-dom'
 import { signOut } from '@/app/login/actions'
 
-// Drop this into the site's nav or footer.
+function SignOutSubmit({ className }: { className?: string }) {
+  const { pending } = useFormStatus()
+  return (
+    <button type="submit" disabled={pending} className={className}>
+      {pending ? 'Signing out…' : 'Sign out'}
+    </button>
+  )
+}
+
 export function SignOutButton({ className }: { className?: string }) {
   return (
     <form action={signOut}>
-      <button type="submit" className={className}>
-        Sign out
-      </button>
+      <SignOutSubmit className={className} />
     </form>
   )
 }

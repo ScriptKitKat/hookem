@@ -49,11 +49,15 @@ export function DotMatrixFlower({ className }: { className?: string }) {
 
       const cols = Math.floor(width / CELL)
       const rows = Math.floor(height / CELL)
+      // Skip when the canvas has no size, such as while the page is being replaced.
+      if (cols < 1 || rows < 1) return
+
       const sample = document.createElement('canvas')
       sample.width = cols
       sample.height = rows
       const sctx = sample.getContext('2d', { willReadFrequently: true })
       if (!sctx) return
+
       sctx.drawImage(image, SOURCE.sx, SOURCE.sy, SOURCE.sw, SOURCE.sh, 0, 0, cols, rows)
       const data = sctx.getImageData(0, 0, cols, rows).data
 

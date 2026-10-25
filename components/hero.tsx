@@ -1,28 +1,33 @@
 import { BrandMenu } from '@/components/brand-menu'
 import { DotMatrixFlower } from '@/components/dot-matrix-flower'
-
+import Link from 'next/link'
+import { SignOutButton } from '@/components/sign-out-button'
 export function Hero() {
   return (
     <section className="relative flex min-h-svh flex-col px-6 py-6 md:px-10">
       <header className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
         <BrandMenu />
         <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-6">
-          <a href="#about" className="transition-colors hover:text-foreground">
-            About
-          </a>
-          <a href="#tracks" className="transition-colors hover:text-foreground">
-            Tracks
-          </a>
-          <a href="#faq" className="transition-colors hover:text-foreground">
-            FAQ
-          </a>
-          <a
-            href="mailto:team@hookemhacks.com?subject=Sponsorship"
-            className="hidden transition-colors hover:text-foreground sm:inline"
-          >
-            Sponsor
-          </a>
-        </nav>
+  <a href="#about" className="transition-colors hover:text-foreground">
+    About
+  </a>
+  <a href="#tracks" className="transition-colors hover:text-foreground">
+    Tracks
+  </a>
+  <a href="#faq" className="transition-colors hover:text-foreground">
+    FAQ
+  </a>
+  <Link href="/resources" className="transition-colors hover:text-foreground">
+    Resources
+  </Link>
+  <a
+    href="mailto:team@hookemhacks.com?subject=Sponsorship"
+    className="hidden transition-colors hover:text-foreground sm:inline"
+  >
+    Sponsor
+  </a>
+  <SignOutButton className="uppercase tracking-[0.2em] text-foreground transition-colors hover:text-primary" />
+</nav>
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center pt-8">
