@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 
 const links = [
+  { href: '/announcements', label: 'Announcements', className: 'text-foreground hover:text-primary' },
   { href: '/hacktoberfest', label: 'Hacktoberfest', className: 'text-primary hover:text-primary/80' },
 ]
 

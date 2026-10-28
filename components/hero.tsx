@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { BrandMenu } from '@/components/brand-menu'
 import { DotMatrixFlower } from '@/components/dot-matrix-flower'
 
@@ -45,13 +46,23 @@ export function Hero() {
             An AI-focused hackathon collective at The University of Texas at Austin. Bring an idea, leave with
             something that learns.
           </p>
-          <a
-            href="mailto:team@hookemhacks.com?subject=Join%20the%20waitlist"
-            className="rise mt-10 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background shadow-[0_0_40px_-8px] shadow-foreground/40 transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          <div
+            className="rise mt-10 flex flex-wrap items-center justify-center gap-3"
             style={{ animationDelay: '1s' }}
           >
-            Join the waitlist
-          </a>
+            <a
+              href="mailto:team@hookemhacks.com?subject=Join%20the%20waitlist"
+              className="rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background shadow-[0_0_40px_-8px] shadow-foreground/40 transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            >
+              Join the waitlist
+            </a>
+            <Link
+              href="/announcements"
+              className="rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            >
+              Announcements
+            </Link>
+          </div>
         </div>
       </div>
 
