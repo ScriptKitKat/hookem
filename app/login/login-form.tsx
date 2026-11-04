@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState, useState } from 'react'
 import { login, signup, type AuthState } from './actions'
 
@@ -58,7 +59,34 @@ export function LoginForm({
           {isSignup && (
             <p className="mt-1.5 text-sm text-muted-foreground">Use at least 8 characters.</p>
           )}
+          {!isSignup && (
+            <p className="mt-1.5 text-sm">
+              <Link
+                href="/forgot-password"
+                className="text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BF5700]"
+              >
+                Forgot your password?
+              </Link>
+            </p>
+          )}
         </div>
+
+        {isSignup && (
+          <div>
+            <label htmlFor="confirm" className="mb-1.5 block text-sm font-medium">
+              Confirm password
+            </label>
+            <input
+              id="confirm"
+              name="confirm"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              className={inputClass}
+            />
+          </div>
+        )}
 
         {message && (
           <p

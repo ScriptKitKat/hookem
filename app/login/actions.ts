@@ -32,12 +32,16 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
 
   const email = String(formData.get('email') ?? '').trim()
   const password = String(formData.get('password') ?? '')
+  const confirm = String(formData.get('confirm') ?? '')
 
   if (!email || !password) {
     return { error: 'Enter an email and a password.' }
   }
   if (password.length < 8) {
     return { error: 'Use a password with at least 8 characters.' }
+  }
+  if (password !== confirm) {
+    return { error: 'The two passwords don’t match.' }
   }
 
   const supabase = await createClient()
@@ -54,4 +58,81 @@ export async function signOut() {
   const supabase = await createClient()
   await supabase.auth.signOut()
   redirect('/login')
+}
+
+export async function requestPasswordReset(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get('email') ?? '').trim()
+
+  if (!email) {
+    return { error: 'Enter the email you signed up with.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const result = await Promise.race([
+      supabase.auth.resetPasswordForEmail(email),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Timed out waiting for Supabase')), 15000),
+      ),
+    ])
+
+    if (result.error) {
+      console.error('Password reset request failed:', result.error.message)
+      if (result.error.status === 429) {
+        return {
+          error: 'Too many reset emails were requested. Wait about an hour and try again.',
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Password reset request failed:', err)
+    return { error: 'We couldn’t send the email right now. Try again in a minute.' }
+  }
+
+  // Same answer whether or not the email has an account, so this form
+  // can't be used to find out who is registered.
+  return {
+    message:
+      'If that email has an account, we sent a link to reset the password. Check your inbox and spam folder.',
+  }
+}
+
+export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const password = String(formData.get('password') ?? '')
+  const confirm = String(formData.get('confirm') ?? '')
+
+  if (password.length < 8) {
+    return { error: 'Use a password with at least 8 characters.' }
+  }
+  if (password !== confirm) {
+    return { error: 'The two passwords don’t match.' }
+  }
+
+  const supabase = await createClient()
+
+  // The reset link signs the person in. If that session is gone, the link has really expired.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) {
+    return { error: 'This reset link has expired or was already used. Request a new one.' }
+  }
+
+  const { error } = await supabase.auth.updateUser({ password })
+
+  if (error) {
+    console.error('Password update failed:', error.code, error.message)
+    if (error.code === 'same_password') {
+      return { error: 'Choose a different password from your current one.' }
+    }
+    if (error.code === 'weak_password') {
+      return { error: 'That password is too easy to guess. Try a longer or less common one.' }
+    }
+    return { error: 'We couldn’t update your password. Try again, or request a new reset link.' }
+  }
+
+  redirect('/')
 }
