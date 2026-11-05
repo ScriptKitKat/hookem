@@ -1,4 +1,5 @@
 import { Analytics } from '@vercel/analytics/next'
+import { FeedbackSection } from '@/components/feedback-section'
 import type { Metadata, Viewport } from 'next'
 import { Inter_Tight, Instrument_Serif } from 'next/font/google'
 import './globals.css'
@@ -56,6 +57,7 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased">
         {children}
+        <FeedbackSection />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

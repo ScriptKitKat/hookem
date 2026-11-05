@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BrandMenu } from '@/components/brand-menu'
 import { DotMatrixFlower } from '@/components/dot-matrix-flower'
+import { SignOutButton } from '@/components/sign-out-button'
 
 export function Hero() {
   return (
@@ -11,11 +12,17 @@ export function Hero() {
           <a href="#about" className="transition-colors hover:text-foreground">
             About
           </a>
+          <a href="#tracks" className="transition-colors hover:text-foreground">
+            Tracks
+          </a>
           <a href="#faq" className="transition-colors hover:text-foreground">
             FAQ
           </a>
           <Link href="/apply" className="text-primary transition-colors hover:text-primary/80">
             Apply
+          </Link>
+          <Link href="/resources" className="transition-colors hover:text-foreground">
+            Resources
           </Link>
           <a
             href="mailto:team@hookemhacks.com?subject=Sponsorship"
@@ -23,6 +30,7 @@ export function Hero() {
           >
             Sponsor
           </a>
+          <SignOutButton className="uppercase tracking-[0.2em] text-foreground transition-colors hover:text-primary" />
         </nav>
       </header>
 
