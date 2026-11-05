@@ -6,9 +6,9 @@ import { SignOutButton } from '@/components/sign-out-button'
 export function Hero() {
   return (
     <section className="relative flex min-h-svh flex-col px-6 py-6 md:px-10">
-      <header className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
+      <header className="flex flex-wrap items-center justify-between gap-5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
         <BrandMenu />
-        <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-6">
+        <nav aria-label="Primary" className="flex flex-wrap items-center gap-4 sm:gap-6">
           <a href="#about" className="transition-colors hover:text-foreground">
             About
           </a>
