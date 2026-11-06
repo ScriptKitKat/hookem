@@ -8,9 +8,9 @@ export const dynamic = 'force-dynamic'
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; next?: string }>
 }) {
-  const { error } = await searchParams
+  const { error, next } = await searchParams
   const signupEnabled = process.env.SIGNUP_ENABLED === 'true'
 
   const notice =
@@ -25,10 +25,10 @@ export default async function LoginPage({
           Sign in to Hook ’Em Hacks
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Sign in with your hacker account to see the site.
+          {next === '/apply' ? 'Sign in to start or continue your application.' : 'Sign in with your hacker account.'}
         </p>
         <div className="mt-8">
-          <LoginForm signupEnabled={signupEnabled} notice={notice} />
+          <LoginForm signupEnabled={signupEnabled} notice={notice} next={next === '/apply' ? '/apply' : undefined} />
         </div>
       </div>
     </main>

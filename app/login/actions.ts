@@ -20,7 +20,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     return { error: 'That email and password don’t match. Check them and try again.' }
   }
 
-  redirect('/')
+  redirect(formData.get('next') === '/apply' ? '/apply' : '/')
 }
 
 export async function signup(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -57,7 +57,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
 export async function signOut() {
   const supabase = await createClient()
   await supabase.auth.signOut()
-  redirect('/login')
+  redirect('/')
 }
 
 export async function requestPasswordReset(

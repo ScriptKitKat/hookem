@@ -12,9 +12,11 @@ const inputClass =
 export function LoginForm({
   signupEnabled,
   notice,
+  next,
 }: {
   signupEnabled: boolean
   notice?: string
+  next?: string
 }) {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [loginState, loginAction, loginPending] = useActionState(login, initialState)
@@ -29,6 +31,7 @@ export function LoginForm({
   return (
     <div>
       <form key={mode} action={isSignup ? signupAction : loginAction} className="space-y-4">
+        {next && <input type="hidden" name="next" value={next} />}
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
             Email

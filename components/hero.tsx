@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { BrandMenu } from '@/components/brand-menu'
 import { DotMatrixFlower } from '@/components/dot-matrix-flower'
-import { SignOutButton } from '@/components/sign-out-button'
 
 export function Hero() {
   return (
@@ -30,7 +29,6 @@ export function Hero() {
           >
             Sponsor
           </a>
-          <SignOutButton className="uppercase tracking-[0.2em] text-foreground transition-colors hover:text-primary" />
         </nav>
       </header>
 

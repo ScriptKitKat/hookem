@@ -4,6 +4,7 @@ import { BrandMenu } from '@/components/brand-menu'
 import { ApplicantPortal } from '@/components/applicant-portal'
 import { Faq } from '@/components/faq'
 import { Footer } from '@/components/footer'
+import { SignOutButton } from '@/components/sign-out-button'
 
 export const metadata: Metadata = {
   title: "Application Portal | Hook 'Em Hacks",
@@ -22,6 +23,7 @@ export default function ApplyPage() {
           <Link href="#faq" className="hover:text-foreground">FAQ</Link>
           <a href="mailto:team@hookemhacks.com?subject=Sponsorship" className="hover:text-foreground">Sponsor</a>
           <Link href="/apply" aria-current="page" className="text-foreground">Apply</Link>
+          <SignOutButton className="uppercase hover:text-foreground" />
         </nav>
       </header>
       <main id="application" className="portal mx-auto max-w-3xl py-16 md:py-24">
