@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/proxy'
 
 // Next.js 16 calls this file "proxy" (it was "middleware" in Next.js 15 and earlier).
-// It runs before every page request, so visitors who aren't signed in never reach the site.
+// Refresh sessions and enforce the public/protected routes in lib/supabase/proxy.ts.
 export async function proxy(request: NextRequest) {
   return updateSession(request)
 }

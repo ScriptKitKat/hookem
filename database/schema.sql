@@ -1,3 +1,7 @@
+-- SQLITE ONLY: do not run this file in the Supabase/PostgreSQL SQL editor.
+-- Initialize locally with npm run db:init; the application API also loads it.
+-- For Supabase feedback, run supabase/schema.sql.
+-- For announcements/check-ins, run supabase/migrations/202611170001_announcements.sql.
 -- Local prototype schema. Applicant identity is a hashed browser-session token
 -- until account authentication is connected.
 CREATE TABLE IF NOT EXISTS applications (

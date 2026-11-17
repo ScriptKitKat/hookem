@@ -59,6 +59,9 @@ export function Hero() {
           >
             Apply now
           </Link>
+          <Link href="/announcements" className="rise mt-4 rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" style={{ animationDelay: '1s' }}>
+            Announcements
+          </Link>
         </div>
       </div>
 

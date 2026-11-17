@@ -10,6 +10,8 @@ This repository is linked to a [v0](https://v0.app) project. You can continue de
 
 ## Getting Started
 
+For login and feedback, follow [SETUP.md](SETUP.md). For announcement roles and event check-ins, see [the announcements setup](docs/announcements.md).
+
 First, run the development server:
 
 ```bash

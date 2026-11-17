@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { loginDestination } from '@/lib/auth-navigation'
 
 export type AuthState = { error?: string; message?: string }
 
@@ -20,7 +21,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     return { error: 'That email and password don’t match. Check them and try again.' }
   }
 
-  redirect(formData.get('next') === '/apply' ? '/apply' : '/')
+  redirect(loginDestination(formData.get('next')))
 }
 
 export async function signup(_prev: AuthState, formData: FormData): Promise<AuthState> {

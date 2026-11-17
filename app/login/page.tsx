@@ -1,4 +1,5 @@
 import { LoginForm } from './login-form'
+import { loginDestination } from '@/lib/auth-navigation'
 
 export const metadata = { title: 'Sign in | Hook ’Em Hacks' }
 
@@ -11,6 +12,7 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; next?: string }>
 }) {
   const { error, next } = await searchParams
+  const destination = loginDestination(next)
   const signupEnabled = process.env.SIGNUP_ENABLED === 'true'
 
   const notice =
@@ -25,10 +27,10 @@ export default async function LoginPage({
           Sign in to Hook ’Em Hacks
         </h1>
         <p className="mt-2 text-muted-foreground">
-          {next === '/apply' ? 'Sign in to start or continue your application.' : 'Sign in with your hacker account.'}
+          {destination === '/apply' ? 'Sign in to start or continue your application.' : destination === '/announcements' ? 'Sign in to save event check-ins to your account.' : 'Sign in with your hacker account.'}
         </p>
         <div className="mt-8">
-          <LoginForm signupEnabled={signupEnabled} notice={notice} next={next === '/apply' ? '/apply' : undefined} />
+          <LoginForm signupEnabled={signupEnabled} notice={notice} next={destination === '/' ? undefined : destination} />
         </div>
       </div>
     </main>

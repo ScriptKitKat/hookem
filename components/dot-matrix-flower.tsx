@@ -34,15 +34,18 @@ export function DotMatrixFlower({ className }: { className?: string }) {
     let raf = 0
     let start = 0
     let lastFrame = 0
+    let disposed = false
 
     const image = new Image()
     image.crossOrigin = 'anonymous'
     image.src = SOURCE.src
 
     const build = () => {
+      if (disposed) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       width = canvas.clientWidth
       height = canvas.clientHeight
+      if (width < CELL || height < CELL) return
       canvas.width = width * dpr
       canvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -128,6 +131,7 @@ export function DotMatrixFlower({ className }: { className?: string }) {
     }
 
     const draw = (now: number) => {
+      if (disposed) return
       raf = requestAnimationFrame(draw)
       if (now - lastFrame < 1000 / 40) return
       lastFrame = now
@@ -165,6 +169,7 @@ export function DotMatrixFlower({ className }: { className?: string }) {
     })
 
     image.onload = () => {
+      if (disposed) return
       build()
       observer.observe(canvas)
       raf = requestAnimationFrame(draw)
@@ -174,6 +179,8 @@ export function DotMatrixFlower({ className }: { className?: string }) {
     canvas.addEventListener('pointerleave', onLeave)
 
     return () => {
+      disposed = true
+      image.onload = null
       cancelAnimationFrame(raf)
       observer.disconnect()
       canvas.removeEventListener('pointermove', onMove)

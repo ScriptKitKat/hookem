@@ -1,9 +1,10 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { loginDestination } from '@/lib/auth-navigation'
 
 // Pages anyone can open without signing in.
 // To make the resources page public, add '/resources' to this list.
-const PUBLIC_PATHS = ['/2027', '/hacktoberfest', '/login', '/auth', '/forgot-password', '/reset-password']
+const PUBLIC_PATHS = ['/2027', '/hacktoberfest', '/announcements', '/login', '/auth', '/forgot-password', '/reset-password']
 
 function isPublic(pathname: string) {
   return pathname === '/' || PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
@@ -14,9 +15,9 @@ export async function updateSession(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
-  // Fail closed: if auth isn't configured, nobody gets into the site.
+  // Keep marketing and announcements accessible; fail closed for protected routes.
   if (!url || !key) {
-    if (pathname === '/' || pathname === '/2027' || pathname === '/hacktoberfest') {
+    if (pathname === '/' || pathname === '/2027' || pathname === '/hacktoberfest' || pathname === '/announcements') {
       return NextResponse.next()
     }
     return new NextResponse(
@@ -47,6 +48,8 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
+  response.headers.set('Cache-Control', 'private, no-store')
+
   if (!user && !isPublic(pathname)) {
     const loginUrl = new URL('/login', request.url)
     if (pathname === '/apply') loginUrl.searchParams.set('next', '/apply')
@@ -56,7 +59,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && pathname === '/login') {
-    const redirect = NextResponse.redirect(new URL(searchParams.get('next') === '/apply' ? '/apply' : '/', request.url))
+    const redirect = NextResponse.redirect(new URL(loginDestination(searchParams.get('next')), request.url))
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c))
     return redirect
   }
