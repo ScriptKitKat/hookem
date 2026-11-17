@@ -10,6 +10,8 @@ This repository is linked to a [v0](https://v0.app) project. You can continue de
 
 ## Getting Started
 
+For account roles, announcements, and event check-ins, follow [SETUP.md](SETUP.md).
+
 First, run the development server:
 
 ```bash

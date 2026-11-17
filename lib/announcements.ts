@@ -1,89 +1,25 @@
-import announcementData from '../data/announcements.json' with { type: 'json' }
-
-type AnnouncementBase = {
-  /** Keep IDs stable: local check-ins are associated with these IDs. */
-  id: string
-  title: string
-  body: string
-  publishedAt: string
-}
-
-export type UpdateAnnouncement = AnnouncementBase & {
-  type: 'update'
-}
-
-export type EventAnnouncement = AnnouncementBase & {
-  type: 'event'
-  when: string
-  location: string
-  /** Prototype only. This value is public and must never be treated as a secret. */
-  expectedQrValue: string
-  demo?: boolean
-}
-
+type AnnouncementBase = { id: string; title: string; body: string; publishedAt: string }
+export type UpdateAnnouncement = AnnouncementBase & { type: 'update' }
+export type EventAnnouncement = AnnouncementBase & { type: 'event'; when: string; location: string }
 export type Announcement = UpdateAnnouncement | EventAnnouncement
+export type CheckIns = Record<string, string>
 
-function invalidEntry(index: number, message: string): never {
-  throw new Error(`data/announcements.json: entry ${index + 1} ${message}`)
+export function canManageAnnouncements(role: unknown): boolean {
+  return role === 'organizer' || role === 'admin'
 }
 
-function requiredString(entry: Record<string, unknown>, field: string, index: number): string {
-  const value = entry[field]
-  if (typeof value !== 'string' || value.trim() === '') {
-    invalidEntry(index, `must have a non-empty "${field}" string.`)
-  }
-  return value
+export function parseAnnouncementInput(form: FormData) {
+  const field = (key: string) => String(form.get(key) ?? '').trim()
+  const id = field('id') || null
+  const type = field('type')
+  const title = field('title')
+  const body = field('body')
+  const when = field('when')
+  const location = field('location')
+  if (id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error('Invalid announcement ID.')
+  if (type !== 'update' && type !== 'event') throw new Error('Choose an announcement type.')
+  if (!title || title.length > 200) throw new Error('Enter a title of up to 200 characters.')
+  if (!body || body.length > 10000) throw new Error('Enter a message of up to 10,000 characters.')
+  if (type === 'event' && (!when || when.length > 300 || !location || location.length > 300)) throw new Error('Enter an event time and location of up to 300 characters each.')
+  return { id, type, title, body, when, location, rotateCode: form.get('rotateCode') === 'on' }
 }
-
-/** Validate editable JSON so mistakes fail with a useful message before rendering. */
-export function parseAnnouncements(data: unknown): Announcement[] {
-  if (!Array.isArray(data)) throw new Error('data/announcements.json must contain an array of announcements.')
-
-  const ids = new Set<string>()
-  const eventCodes = new Set<string>()
-
-  return data.map((value: unknown, index) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) invalidEntry(index, 'must be an object.')
-    const entry = value as Record<string, unknown>
-    const id = requiredString(entry, 'id', index)
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || ['constructor', 'prototype'].includes(id)) {
-      invalidEntry(index, 'must have an "id" using lowercase letters, numbers, and single hyphens, without reserved names.')
-    }
-    if (ids.has(id)) invalidEntry(index, `has a duplicate "id": "${id}".`)
-    ids.add(id)
-
-    const publishedAt = requiredString(entry, 'publishedAt', index)
-    const date = new Date(`${publishedAt}T00:00:00.000Z`)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== publishedAt) {
-      invalidEntry(index, 'must have a real "publishedAt" date in YYYY-MM-DD format.')
-    }
-
-    const base: AnnouncementBase = {
-      id,
-      title: requiredString(entry, 'title', index),
-      body: requiredString(entry, 'body', index),
-      publishedAt,
-    }
-
-    if (entry.type === 'update') return { ...base, type: 'update' }
-    if (entry.type !== 'event') invalidEntry(index, 'must have "type" set to "update" or "event".')
-
-    const expectedQrValue = requiredString(entry, 'expectedQrValue', index)
-    if (eventCodes.has(expectedQrValue)) invalidEntry(index, 'must have an "expectedQrValue" unique to this event.')
-    eventCodes.add(expectedQrValue)
-    if (entry.demo !== undefined && typeof entry.demo !== 'boolean') invalidEntry(index, 'must use a boolean for "demo".')
-
-    return {
-      ...base,
-      type: 'event',
-      when: requiredString(entry, 'when', index),
-      location: requiredString(entry, 'location', index),
-      expectedQrValue,
-      ...(entry.demo === undefined ? {} : { demo: entry.demo }),
-    }
-  })
-}
-
-/** Content is parsed from JSON by Next.js, then validated here. */
-export const announcements = parseAnnouncements(announcementData)
-

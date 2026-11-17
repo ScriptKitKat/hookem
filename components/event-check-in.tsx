@@ -6,7 +6,7 @@ import type { EventAnnouncement } from '@/lib/announcements'
 
 type EventCheckInProps = {
   event: EventAnnouncement
-  onCheckIn: (event: EventAnnouncement, value: string) => string | null
+  onCheckIn: (event: EventAnnouncement, value: string) => Promise<string | null>
   onClose: () => void
 }
 
@@ -31,10 +31,18 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
   const [success, setSuccess] = useState(false)
   const [manualCode, setManualCode] = useState('')
   const completedRef = useRef(false)
+  const submittingRef = useRef(false)
+  const [submitting, setSubmitting] = useState(false)
 
-  function acceptCode(value: string) {
-    if (completedRef.current) return
-    const result = onCheckIn(event, value)
+  async function acceptCode(value: string) {
+    if (completedRef.current || submittingRef.current) return
+    submittingRef.current = true
+    setSubmitting(true)
+    let result: string | null
+    try { result = await onCheckIn(event, value) }
+    catch { result = 'Your check-in could not be saved. Try again.' }
+    submittingRef.current = false
+    setSubmitting(false)
     if (result) {
       setError(result)
       return
@@ -102,6 +110,7 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
         const canvas = document.createElement('canvas')
         const context = canvas.getContext('2d', { willReadFrequently: true })
         if (!context) throw new Error('Camera scanning is unavailable in this browser.')
+        let lastCode: string | null = null
 
         function scan() {
           if (cancelled || completedRef.current) return
@@ -113,7 +122,10 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
               context!.drawImage(video, 0, 0, canvas.width, canvas.height)
               const frame = context!.getImageData(0, 0, canvas.width, canvas.height)
               const code = jsQR(frame.data, frame.width, frame.height, { inversionAttempts: 'attemptBoth' })
-              if (code) acceptCodeRef.current(code.data)
+              if (code && code.data !== lastCode) {
+                lastCode = code.data
+                acceptCodeRef.current(code.data)
+              }
             }
             if (!cancelled && !completedRef.current) timer = setTimeout(scan, 180)
           } catch {
@@ -189,7 +201,11 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
         ) : (
           <>
             <button type="button" onClick={() => { setError(null); setCameraReady(false); setMessage(scanning ? 'Camera stopped. Start it again when you’re ready.' : 'Starting your camera…'); setScanning(!scanning) }} className="mt-5 w-full rounded-full border border-border px-5 py-3 text-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{scanning ? 'Stop camera' : 'Start camera'}</button>
-            
+            <form onSubmit={submitCode} className="mt-5 space-y-3">
+              <label className="block text-sm" htmlFor="event-code">Or enter the event code</label>
+              <input id="event-code" value={manualCode} onChange={(event) => setManualCode(event.target.value)} required maxLength={512} autoComplete="off" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+              <button disabled={submitting} className="w-full rounded-full bg-foreground px-5 py-3 text-sm text-background disabled:opacity-50">{submitting ? 'Saving check-in…' : 'Check in'}</button>
+            </form>
           </>
         )}
       </div>
