@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AuthNavItem } from '@/components/auth-nav-item'
 import { BrandMenu } from '@/components/brand-menu'
 
 type EventPageProps = {
@@ -24,6 +25,7 @@ export function EventPage({ eyebrow, title, description, sections = [], children
             <Link href="/" className="transition-colors hover:text-foreground">
               Home
             </Link>
+            <AuthNavItem className="uppercase transition-colors hover:text-foreground" />
           </nav>
         </header>
 

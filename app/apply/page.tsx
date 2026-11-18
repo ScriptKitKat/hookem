@@ -21,7 +21,7 @@ export default function ApplyPage() {
           <Link href="/#about" className="hover:text-foreground">About</Link>
           <Link href="/#tracks" className="hover:text-foreground">Tracks</Link>
           <Link href="#faq" className="hover:text-foreground">FAQ</Link>
-          <a href="mailto:team@hookemhacks.com?subject=Sponsorship" className="hover:text-foreground">Sponsor</a>
+          <Link href="/#sponsors" className="hover:text-foreground">Sponsor</Link>
           <Link href="/apply" aria-current="page" className="text-foreground">Apply</Link>
           <SignOutButton className="uppercase hover:text-foreground" />
         </nav>

@@ -1,11 +1,12 @@
 import Link from 'next/link'
+import { AuthNavItem } from '@/components/auth-nav-item'
 import { BrandMenu } from '@/components/brand-menu'
 import { DotMatrixFlower } from '@/components/dot-matrix-flower'
 
 export function Hero() {
   return (
     <section className="relative flex min-h-svh flex-col px-6 py-6 md:px-10">
-      <header className="flex flex-wrap items-center justify-between gap-5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+      <header className="relative z-20 flex flex-wrap items-center justify-between gap-5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
         <BrandMenu />
         <nav aria-label="Primary" className="flex flex-wrap items-center gap-4 sm:gap-6">
           <a href="#about" className="transition-colors hover:text-foreground">
@@ -24,16 +25,17 @@ export function Hero() {
             Resources
           </Link>
           <a
-            href="mailto:team@hookemhacks.com?subject=Sponsorship"
+            href="#sponsors"
             className="hidden transition-colors hover:text-foreground sm:inline"
           >
             Sponsor
           </a>
+          <AuthNavItem className="uppercase transition-colors hover:text-foreground" />
         </nav>
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center pt-8">
-        <DotMatrixFlower className="aspect-[920/800] w-full max-w-sm touch-none md:max-w-xl -mt-16 md:-mt-24" />
+        <DotMatrixFlower className="aspect-[920/800] w-full max-w-[17rem] touch-none md:max-w-md -mt-10 md:-mt-16" />
 
         <div className="relative -mt-20 flex flex-col items-center text-center md:-mt-28">
           <h1

@@ -235,6 +235,7 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
           </div> : <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={busy} className="portal-primary">Review and submit</button>
             <button type="button" disabled={busy} className="portal-secondary" onClick={() => void save(application)}>Save progress</button>
+            <span aria-hidden="true" className="self-center text-sm text-muted-foreground">{saveMessage}</span>
           </div>}
         </div>}
       </form>
