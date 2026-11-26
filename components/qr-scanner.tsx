@@ -2,24 +2,25 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Camera, Check, X } from 'lucide-react'
-import type { EventAnnouncement } from '@/lib/announcements'
+import type { QrScanResult } from '@/lib/user-qr'
 
-type EventCheckInProps = {
-  event: EventAnnouncement
-  onCheckIn: (event: EventAnnouncement, value: string) => Promise<string | null>
+type QrScannerProps = {
+  title: string
+  description: string
+  onScan: (value: string) => Promise<QrScanResult>
   onClose: () => void
 }
 
 function cameraError(error: unknown): string {
   if (error instanceof DOMException) {
     if (error.name === 'NotAllowedError') return 'Camera access was denied. Allow camera access in your browser settings, then try again.'
-    if (error.name === 'NotFoundError') return 'No camera was found. Try another device or enter the event code below.'
+    if (error.name === 'NotFoundError') return 'No camera was found. Try another device or enter the pass code below.'
     if (error.name === 'NotReadableError') return 'Your camera is busy. Close other apps using it, then try again.'
   }
-  return 'The camera could not start. Try again or enter the event code below.'
+  return 'The camera could not start. Try again or enter the pass code below.'
 }
 
-export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
+export function QrScanner({ title, description, onScan, onClose }: QrScannerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -32,19 +33,21 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
   const [manualCode, setManualCode] = useState('')
   const completedRef = useRef(false)
   const submittingRef = useRef(false)
+  const lastAttemptRef = useRef<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   async function acceptCode(value: string) {
     if (completedRef.current || submittingRef.current) return
     submittingRef.current = true
+    lastAttemptRef.current = value
     setSubmitting(true)
-    let result: string | null
-    try { result = await onCheckIn(event, value) }
-    catch { result = 'Your check-in could not be saved. Try again.' }
+    let result: QrScanResult
+    try { result = await onScan(value) }
+    catch { result = { error: 'The scan could not be processed. Try again.' } }
     submittingRef.current = false
     setSubmitting(false)
-    if (result) {
-      setError(result)
+    if (result.error) {
+      setError(result.error)
       return
     }
     completedRef.current = true
@@ -52,7 +55,7 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
     setSuccess(true)
     setScanning(false)
     setError(null)
-    setMessage('You’re checked in. See you there!')
+    setMessage(result.message ?? 'Pass scanned.')
   }
 
   useEffect(() => { acceptCodeRef.current = acceptCode })
@@ -86,9 +89,9 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
     async function startCamera() {
       try {
         if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-          throw new Error('Camera scanning needs HTTPS or localhost. Use a secure connection or enter the event code below.')
+          throw new Error('Camera scanning needs HTTPS or localhost. Use a secure connection or enter the pass code below.')
         }
-        // Load QR decoding only when the check-in window is opened.
+        // Load QR decoding only when the scanner is opened.
         const { default: jsQR } = await import('jsqr')
         if (cancelled) return
         stream = await navigator.mediaDevices.getUserMedia({
@@ -105,7 +108,7 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
         await video.play()
         if (cancelled) return
         setCameraReady(true)
-        setMessage('Point your camera at the event’s QR code.')
+        setMessage('Point your camera at the attendee’s QR pass.')
 
         const canvas = document.createElement('canvas')
         const context = canvas.getContext('2d', { willReadFrequently: true })
@@ -114,6 +117,7 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
 
         function scan() {
           if (cancelled || completedRef.current) return
+          if (submittingRef.current) { timer = setTimeout(scan, 180); return }
           try {
             if (video && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
               const scale = Math.min(1, 960 / video.videoWidth)
@@ -168,22 +172,22 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
   }
 
   return (
-    <dialog ref={dialogRef} aria-labelledby="check-in-title" aria-describedby="check-in-description" onCancel={(event) => { event.preventDefault(); onClose() }} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 m-auto max-h-[90svh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm">
+    <dialog ref={dialogRef} aria-labelledby="qr-scanner-title" aria-describedby="qr-scanner-description" onCancel={(event) => { event.preventDefault(); onClose() }} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 m-auto max-h-[90svh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm">
       <div className="p-6 md:p-8" onClick={(event) => event.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-primary">Event check-in</p>
-            <h2 id="check-in-title" className="text-2xl font-medium tracking-tight">{event.title}</h2>
+            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-primary">Scan QR pass</p>
+            <h2 id="qr-scanner-title" className="text-2xl font-medium tracking-tight">{title}</h2>
           </div>
-          <button type="button" autoFocus onClick={onClose} aria-label="Close check-in" className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"><X className="size-5" aria-hidden="true" /></button>
+          <button type="button" autoFocus onClick={onClose} aria-label="Close scanner" className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"><X className="size-5" aria-hidden="true" /></button>
         </div>
-        <p id="check-in-description" className="mb-5 text-sm leading-relaxed text-muted-foreground">Scan this event’s QR code to save your check-in.</p>
+        <p id="qr-scanner-description" className="mb-5 text-sm leading-relaxed text-muted-foreground">{description}</p>
 
         {success ? (
           <div className="rounded-xl border border-primary/20 bg-primary/5 py-10 text-center">
             <Check className="mx-auto mb-4 size-10 text-primary" aria-hidden="true" />
-            <p className="font-serif text-3xl italic text-primary">You’re on the list.</p>
-            <p className="mt-3 text-sm text-muted-foreground">Your check-in has been saved.</p>
+            <p className="font-serif text-3xl italic text-primary">Pass scanned.</p>
+            <p className="mt-3 text-sm text-muted-foreground">{message}</p>
           </div>
         ) : (
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-background">
@@ -193,18 +197,18 @@ export function EventCheckIn({ event, onCheckIn, onClose }: EventCheckInProps) {
           </div>
         )}
 
-        <p role="status" className="mt-4 text-sm leading-relaxed text-muted-foreground">{error ? '' : message}</p>
-        {error && <p role="alert" className="mt-3 text-sm leading-relaxed text-destructive">{error}</p>}
+        <p role="status" className="mt-4 text-sm leading-relaxed text-muted-foreground">{error || success ? '' : submitting ? 'Processing pass...' : message}</p>
+        {error && <div role="alert" className="mt-3 text-sm leading-relaxed text-destructive">{error}{lastAttemptRef.current && <button type="button" disabled={submitting} onClick={() => { if (lastAttemptRef.current) void acceptCode(lastAttemptRef.current) }} className="ml-2 underline disabled:opacity-50">Retry this pass</button>}</div>}
 
         {success ? (
-          <button type="button" onClick={onClose} className="mt-5 w-full rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Done</button>
+          <button type="button" onClick={() => { completedRef.current = false; setSuccess(false); setManualCode(''); setCameraReady(false); setMessage('Starting your camera...'); setScanning(true) }} className="mt-5 w-full rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Scan next pass</button>
         ) : (
           <>
             <button type="button" onClick={() => { setError(null); setCameraReady(false); setMessage(scanning ? 'Camera stopped. Start it again when you’re ready.' : 'Starting your camera…'); setScanning(!scanning) }} className="mt-5 w-full rounded-full border border-border px-5 py-3 text-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{scanning ? 'Stop camera' : 'Start camera'}</button>
             <form onSubmit={submitCode} className="mt-5 space-y-3">
-              <label className="block text-sm" htmlFor="event-code">Or enter the event code</label>
-              <input id="event-code" value={manualCode} onChange={(event) => setManualCode(event.target.value)} required maxLength={512} autoComplete="off" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
-              <button disabled={submitting} className="w-full rounded-full bg-foreground px-5 py-3 text-sm text-background disabled:opacity-50">{submitting ? 'Saving check-in…' : 'Check in'}</button>
+              <label className="block text-sm" htmlFor="qr-pass-code">Or enter the pass code</label>
+              <input id="qr-pass-code" value={manualCode} onChange={(event) => setManualCode(event.target.value)} required maxLength={512} autoComplete="off" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+              <button disabled={submitting} className="w-full rounded-full bg-foreground px-5 py-3 text-sm text-background disabled:opacity-50">{submitting ? 'Processing pass…' : 'Scan pass'}</button>
             </form>
           </>
         )}

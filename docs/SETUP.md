@@ -1,13 +1,22 @@
 # Login gate, resources page and feedback form: setup
 
 Announcement management and account-backed check-ins share this Supabase login.
-See [announcements setup](docs/announcements.md) for the additional migration,
+See [announcements setup](announcements.md) for schema selection,
 roles, and QR setup. `/announcements` stays public; checking in requires sign-in.
 Existing application, resources, signup, and password-reset flows are preserved.
 
-Use `supabase/schema.sql` for feedback and
-`supabase/migrations/202611170001_announcements.sql` for announcements/check-ins
-in the Supabase SQL editor.
+For phone testing, open the dev server's Network URL on the same Wi-Fi.
+`next.config.mjs` allows this computer's local IPv4 addresses for development
+scripts and hot reload. Restart `npm run dev` after changing networks. If the
+page loads but buttons do nothing, restart the server and reload the phone page
+so its JavaScript is fetched again. Camera scanning requires HTTPS; manual pass
+entry is available when testing over a local HTTP address.
+
+For a new Supabase project, run `supabase/schema.sql` once in the SQL editor. It
+includes feedback, announcements, personal QR passes, and organizer attendance.
+For a project using the original schema, run only
+`supabase/migrations/202611250001_legacy_upgrade.sql` instead. It preserves
+existing data and replaces self-check-in. Do not apply both setup paths.
 ## 1. Install the packages
 
 ```bash

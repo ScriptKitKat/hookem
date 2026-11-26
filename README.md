@@ -10,7 +10,13 @@ This repository is linked to a [v0](https://v0.app) project. You can continue de
 
 ## Getting Started
 
-For login and feedback, follow [SETUP.md](SETUP.md). For announcement roles and event check-ins, see [the announcements setup](docs/announcements.md).
+For login and feedback, follow [SETUP.md](docs/SETUP.md). For announcement roles and event check-ins, see [the announcements setup](docs/announcements.md).
+
+Users show their personal pass at `/my-qr`; organizers scan it from an event's
+**Scan attendee passes** button. Existing Supabase projects must apply
+`supabase/migrations/202611250001_legacy_upgrade.sql` to replace self-check-in.
+New projects run only `supabase/schema.sql`, which includes the entire setup.
+See [the shared QR architecture](docs/user-qr.md) for using passes in other features.
 
 First, run the development server:
 

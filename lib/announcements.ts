@@ -2,7 +2,7 @@ type AnnouncementBase = { id: string; title: string; body: string; publishedAt: 
 export type UpdateAnnouncement = AnnouncementBase & { type: 'update' }
 export type EventAnnouncement = AnnouncementBase & { type: 'event'; when: string; location: string }
 export type Announcement = UpdateAnnouncement | EventAnnouncement
-export type CheckIns = Record<string, string>
+export type CheckIns = Record<string, { checkedInAt: string; source: 'legacy_self_scan' | 'organizer_scan' }>
 
 export function canManageAnnouncements(role: unknown): boolean {
   return role === 'organizer' || role === 'admin'
@@ -21,5 +21,5 @@ export function parseAnnouncementInput(form: FormData) {
   if (!title || title.length > 200) throw new Error('Enter a title of up to 200 characters.')
   if (!body || body.length > 10000) throw new Error('Enter a message of up to 10,000 characters.')
   if (type === 'event' && (!when || when.length > 300 || !location || location.length > 300)) throw new Error('Enter an event time and location of up to 300 characters each.')
-  return { id, type, title, body, when, location, rotateCode: form.get('rotateCode') === 'on' }
+  return { id, type, title, body, when, location }
 }

@@ -52,7 +52,8 @@ export async function updateSession(request: NextRequest) {
 
   if (!user && !isPublic(pathname)) {
     const loginUrl = new URL('/login', request.url)
-    if (pathname === '/apply') loginUrl.searchParams.set('next', '/apply')
+    const destination = loginDestination(pathname)
+    if (destination !== '/') loginUrl.searchParams.set('next', destination)
     const redirect = NextResponse.redirect(loginUrl)
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c))
     return redirect

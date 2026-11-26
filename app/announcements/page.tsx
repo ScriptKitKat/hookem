@@ -6,6 +6,7 @@ import { AnnouncementsFeed } from '@/components/announcements-feed'
 import { canManageAnnouncements, type Announcement, type CheckIns } from '@/lib/announcements'
 import { createClient } from '@/lib/supabase/server'
 import { signOut } from '@/app/login/actions'
+import { QrPassButton } from '@/components/qr-pass-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,9 +36,9 @@ export default async function AnnouncementsPage() {
       ...(row.type === 'event' ? { when: row.event_when, location: row.location } : {}),
     })) as Announcement[]
     if (user) {
-      const result = await client.from('event_check_ins').select('event_id,checked_in_at').eq('user_id', user.id)
+      const result = await client.from('event_check_ins').select('event_id,checked_in_at,source').eq('user_id', user.id)
       if (result.error) throw result.error
-      for (const row of result.data ?? []) checkIns[row.event_id] = row.checked_in_at
+      for (const row of result.data ?? []) checkIns[row.event_id] = { checkedInAt: row.checked_in_at, source: row.source }
     }
   } catch {
     loadError = 'Announcements could not be loaded. Please try again later.'
@@ -65,8 +66,9 @@ export default async function AnnouncementsPage() {
             </a>
           </div>
         </div>
-        <div className="mb-6 flex justify-end text-sm">
-          {signedIn ? <form action={signOut}><button className="underline underline-offset-4">Sign out</button></form> : <Link href="/login?next=/announcements" className="underline underline-offset-4">Sign in to check in</Link>}
+        <div className="mb-8 flex flex-wrap items-center justify-end gap-5 text-sm">
+          {!canManage && <QrPassButton signedIn={signedIn} />}
+          {signedIn && <form action={signOut}><button className="underline underline-offset-4">Sign out</button></form>}
         </div>
         {loadError ? <p role="alert">{loadError}</p> : <AnnouncementsFeed announcements={announcements} initialCheckIns={checkIns} signedIn={signedIn} canManage={canManage} />}
       </section>
