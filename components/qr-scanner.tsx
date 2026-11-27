@@ -30,6 +30,8 @@ export function QrScanner({ title, description, onScan, onClose }: QrScannerProp
   const [message, setMessage] = useState('Starting your camera…')
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const [resultTitle, setResultTitle] = useState('Pass scanned.')
+  const [tone, setTone] = useState<'success' | 'repeat' | undefined>(undefined)
   const [manualCode, setManualCode] = useState('')
   const completedRef = useRef(false)
   const submittingRef = useRef(false)
@@ -56,6 +58,8 @@ export function QrScanner({ title, description, onScan, onClose }: QrScannerProp
     setScanning(false)
     setError(null)
     setMessage(result.message ?? 'Pass scanned.')
+    setResultTitle(result.title ?? 'Pass scanned.')
+    setTone(result.tone)
   }
 
   useEffect(() => { acceptCodeRef.current = acceptCode })
@@ -184,10 +188,12 @@ export function QrScanner({ title, description, onScan, onClose }: QrScannerProp
         <p id="qr-scanner-description" className="mb-5 text-sm leading-relaxed text-muted-foreground">{description}</p>
 
         {success ? (
-          <div className="rounded-xl border border-primary/20 bg-primary/5 py-10 text-center">
-            <Check className="mx-auto mb-4 size-10 text-primary" aria-hidden="true" />
-            <p className="font-serif text-3xl italic text-primary">Pass scanned.</p>
-            <p className="mt-3 text-sm text-muted-foreground">{message}</p>
+          <div role={tone === 'repeat' ? 'alert' : 'status'} className={`rounded-xl border py-10 text-center ${tone === 'repeat' ? 'border-destructive/40 bg-destructive/10' : tone === 'success' ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-primary/20 bg-primary/5'}`}>
+            {tone === 'repeat'
+              ? <X className="mx-auto mb-4 size-10 text-destructive" aria-hidden="true" />
+              : <Check className={`mx-auto mb-4 size-10 ${tone === 'success' ? 'text-emerald-400' : 'text-primary'}`} aria-hidden="true" />}
+            <p className={`break-words px-4 font-serif text-3xl italic ${tone === 'repeat' ? 'text-destructive' : tone === 'success' ? 'text-emerald-400' : 'text-primary'}`}>{resultTitle}</p>
+            <p className="mt-3 px-4 text-sm text-muted-foreground">{message}</p>
           </div>
         ) : (
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-background">
