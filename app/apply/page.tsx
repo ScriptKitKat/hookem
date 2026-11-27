@@ -15,15 +15,16 @@ export default function ApplyPage() {
   return (
     <div className="min-h-svh px-6 py-6 md:px-10">
       <a href="#application" className="sr-only focus:not-sr-only focus:block focus:pb-4 focus:underline">Skip to application</a>
-      <header className="flex flex-wrap items-center justify-between gap-6 text-xs uppercase tracking-[0.15em]">
+      <header className="flex flex-wrap items-center justify-between gap-5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
         <BrandMenu />
-        <nav aria-label="Primary" className="flex flex-wrap items-center gap-5 text-muted-foreground">
-          <Link href="/#about" className="hover:text-foreground">About</Link>
-          <Link href="/#tracks" className="hover:text-foreground">Tracks</Link>
-          <Link href="#faq" className="hover:text-foreground">FAQ</Link>
-          <a href="mailto:team@hookemhacks.com?subject=Sponsorship" className="hover:text-foreground">Sponsor</a>
-          <Link href="/apply" aria-current="page" className="text-foreground">Apply</Link>
-          <SignOutButton className="uppercase hover:text-foreground" />
+        <nav aria-label="Primary" className="flex flex-wrap items-center gap-4 sm:gap-6">
+          <Link href="/#about" className="transition-colors hover:text-foreground">About</Link>
+          <Link href="/#tracks" className="transition-colors hover:text-foreground">Tracks</Link>
+          <Link href="#faq" className="transition-colors hover:text-foreground">FAQ</Link>
+          <Link href="/apply" aria-current="page" className="text-primary">Apply</Link>
+          <Link href="/resources" className="transition-colors hover:text-foreground">Resources</Link>
+          <a href="mailto:team@hookemhacks.com?subject=Sponsorship" className="transition-colors hover:text-foreground">Sponsor</a>
+          <SignOutButton className="uppercase transition-colors hover:text-foreground" />
         </nav>
       </header>
       <main id="application" className="portal mx-auto max-w-3xl py-16 md:py-24">

@@ -309,3 +309,71 @@
 @media (prefers-reduced-motion: reduce) {
   .rise { animation: none; }
 }
+
+#application {
+  --application-control-border: color-mix(in srgb, var(--foreground) 42%, var(--background));
+}
+
+#application :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), textarea) {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--application-control-border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.625rem 0.75rem;
+  font-size: 1rem;
+}
+
+#application textarea { resize: vertical; }
+
+#application input[type='checkbox'] {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--primary);
+}
+
+#application input[type='file']::file-selector-button {
+  margin-inline-end: 0.75rem;
+  border: 1px solid var(--application-control-border);
+  border-radius: 0.375rem;
+  background: var(--secondary);
+  padding: 0.25rem 0.5rem;
+  color: var(--secondary-foreground);
+}
+
+#application :is(.portal-primary, .portal-secondary) {
+  min-height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#application .portal-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+#application .portal-secondary {
+  border-color: var(--application-control-border);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+#application .portal-primary:hover:not(:disabled) { filter: brightness(1.1); }
+#application .portal-secondary:hover:not(:disabled) { border-color: var(--primary); }
+
+#application :is(.portal-primary, .portal-secondary):disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#application :is(input, textarea, button):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { mentorPageForRole } from '@/lib/mentor-requests'
+import { createClient } from '@/lib/supabase/server'
 
 export const metadata = { title: 'Hackathon resources | Hook ’Em Hacks' }
 
@@ -20,6 +22,7 @@ const whereToStart = [
   {
     title: 'Ask a mentor early',
     body: 'Mentors are there to help, especially if this is your first hackathon. Request one as soon as you get stuck.',
+    mentorHelp: true,
   },
 ]
 
@@ -27,7 +30,16 @@ const whereToStart = [
 // https://www.youtube.com/watch?v=VIDEO_ID  ->  { title: 'Intro to hackathons', youtubeId: 'VIDEO_ID' }
 const introVideos: { title: string; youtubeId: string }[] = []
 
-export default function ResourcesPage() {
+export default async function ResourcesPage() {
+  const client = await createClient()
+  const { data: { user } } = await client.auth.getUser()
+  const mentorPage = mentorPageForRole(user?.app_metadata.role)
+  const mentorLinkLabel = {
+    '/mentor-request': 'Request a mentor',
+    '/mentor': 'Open the mentor queue',
+    '/mentor/summary': 'View the mentor summary',
+  }[mentorPage]
+
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-16">
       <Link
@@ -60,6 +72,11 @@ export default function ResourcesPage() {
               <div>
                 <h3 className="font-medium">{step.title}</h3>
                 <p className="mt-1 max-w-prose text-muted-foreground">{step.body}</p>
+                {step.mentorHelp && (
+                  <Link href={mentorPage} className="mt-2 inline-block text-sm font-semibold text-primary underline underline-offset-4">
+                    {mentorLinkLabel}
+                  </Link>
+                )}
               </div>
             </li>
           ))}
