@@ -1,4 +1,14 @@
 /** Only known destinations may be carried through the login form. */
-export function loginDestination(value: unknown): '/' | '/apply' | '/announcements' | '/my-qr' {
-  return value === '/apply' || value === '/announcements' || value === '/my-qr' ? value : '/'
+export function loginDestination(value: unknown) {
+  switch (value) {
+    case '/apply':
+    case '/announcements':
+    case '/my-qr':
+    case '/mentor-request':
+    case '/mentor':
+    case '/mentor/summary':
+      return value
+    default:
+      return '/'
+  }
 }
