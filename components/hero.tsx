@@ -1,8 +1,23 @@
 import Link from 'next/link'
 import { BrandMenu } from '@/components/brand-menu'
 import { DotMatrixFlower } from '@/components/dot-matrix-flower'
+import { SignOutButton } from '@/components/sign-out-button'
+import { createClient } from '@/lib/supabase/server'
 
-export function Hero() {
+/** The home page is public, so only show Sign out to people who are actually signed in. */
+async function isSignedIn(): Promise<boolean> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) return false
+  try {
+    const client = await createClient()
+    const { data: { user } } = await client.auth.getUser()
+    return Boolean(user)
+  } catch {
+    return false
+  }
+}
+
+export async function Hero() {
+  const signedIn = await isSignedIn()
   return (
     <section className="relative flex min-h-svh flex-col px-6 py-6 md:px-10">
       <header className="flex flex-wrap items-center justify-between gap-5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
@@ -29,6 +44,9 @@ export function Hero() {
           >
             Sponsor
           </a>
+          {signedIn && (
+            <SignOutButton className="rounded-full border border-border px-4 py-2 uppercase tracking-[0.2em] transition-colors hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" />
+          )}
         </nav>
       </header>
 

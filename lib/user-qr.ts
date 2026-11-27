@@ -9,5 +9,9 @@ export function isUserQr(value: unknown): value is string {
 }
 
 export type QrIdentity = { userId: string; displayName: string }
-export type QrScanResult = { error: string; message?: never } | { message: string; error?: never }
+/** A scan either fails, or succeeds with a message. `title` and `tone` are optional:
+ * station check-in uses them to show the attendee's name and a green or red result. */
+export type QrScanResult =
+  | { error: string; message?: never; title?: never; tone?: never }
+  | { message: string; title?: string; tone?: 'success' | 'repeat'; error?: never }
 export type AttendanceResult = QrIdentity & { checkedInAt: string; alreadyPresent: boolean }

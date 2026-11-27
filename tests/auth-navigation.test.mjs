@@ -5,6 +5,8 @@ import { loginDestination } from '../lib/auth-navigation.ts'
 test('login preserves application and announcement destinations', () => {
   assert.equal(loginDestination('/apply'), '/apply')
   assert.equal(loginDestination('/announcements'), '/announcements')
+  assert.equal(loginDestination('/staff/scan'), '/staff/scan')
+  assert.equal(loginDestination('/staff/stations'), '/staff/stations')
   assert.equal(loginDestination('/'), '/')
 })
 

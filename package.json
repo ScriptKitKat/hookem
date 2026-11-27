@@ -12,6 +12,7 @@
     "db:init": "node scripts/init-db.mjs",
     "test:db": "node --import tsx --test tests/application-database.test.mjs tests/organizer-review.test.mjs",
     "test:api": "node scripts/test-application-api.mjs",
+    "test:stations": "node --import tsx --test tests/stations.test.mjs tests/auth-navigation.test.mjs",
     "test": "node --import tsx --test tests/announcements.test.mjs tests/auth-navigation.test.mjs tests/application-database.test.mjs tests/organizer-review.test.mjs"
   },
   "dependencies": {

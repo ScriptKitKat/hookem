@@ -67,6 +67,7 @@ export default async function AnnouncementsPage() {
           </div>
         </div>
         <div className="mb-8 flex flex-wrap items-center justify-end gap-5 text-sm">
+          {canManage && <Link href="/staff/scan" className="rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Station check-in</Link>}
           {!canManage && <QrPassButton signedIn={signedIn} />}
           {signedIn && <form action={signOut}><button className="underline underline-offset-4">Sign out</button></form>}
         </div>
