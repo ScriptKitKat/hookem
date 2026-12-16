@@ -1,41 +1,65 @@
-# Login gate, resources page and feedback form: setup
+# Hackathon setup
 
-Announcement management and account-backed check-ins share this Supabase login.
-See [announcements setup](docs/announcements.md) for the additional migration,
-roles, and QR setup. `/announcements` stays public; checking in requires sign-in.
-Existing application, resources, signup, and password-reset flows are preserved.
+Use Node.js 22 or newer. Run `npm ci`, copy `.env.example` to `.env.local`,
+and fill in the Supabase project URL and publishable key from your project settings.
+Set the same values in your deployment environment.
 
-Use `supabase/schema.sql` for feedback and
-`supabase/migrations/202611170001_announcements.sql` for announcements/check-ins
-in the Supabase SQL editor.
-## 1. Install the packages
+## Database
 
-```bash
-pnpm add @supabase/supabase-js @supabase/ssr
+Use the Supabase SQL Editor and choose the path that matches your project.
+
+- **New Supabase project.** Run `supabase/schema.sql` once. It includes feedback,
+  announcements, badge QR passes, arrival and meal stations, and mentor requests.
+- **Existing Supabase project.** Run the following files from `supabase/migrations/`
+  in order. These files can also be applied over a database that already ran
+  either feature branch's SQL.
+
+  1. `202611250001_legacy_upgrade.sql`
+  2. `202611260001_stations.sql`
+  3. `202611260002_station_admin.sql`
+  4. `202611260003_station_tools.sql`
+  5. `202611260004_mentor_requests.sql`
+
+The legacy upgrade keeps announcements and existing attendance, and switches
+event check-in from event codes to personal badge scans. The earlier
+`202611170001_announcements.sql` is retained for migration history. The original
+mentor branch and station branch both used version `202611260001`. If the original
+mentor migration is already recorded under that version in the Supabase CLI
+migration history, use the SQL Editor steps above to install the merged schema.
+The timestamps alone cannot identify which feature that project applied.
+
+## Accounts
+
+In **Authentication → URL Configuration**, set the site URL to your deployed
+app and allow the development callback URL. For self-service signup, set
+`SIGNUP_ENABLED=true`, enable Supabase Auth signup, and configure the confirmation
+link in the email template:
+
+```html
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirm account</a>
 ```
 
-## 2. Copy the files in
+For invite-only access, disable signups in Supabase Auth and create or invite
+accounts there. Hackers use ordinary accounts. Assign staff roles in protected
+app metadata from the SQL Editor after creating the account:
 
-Copy every file from this folder into the repo, keeping the same folder paths. `proxy.ts` goes at the top level, next to `package.json`. (Next.js 16 calls this file `proxy.ts`. On Next.js 15 or older, rename it to `middleware.ts` and rename the function to `middleware`.)
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+  || '{"role":"organizer"}'::jsonb
+where email = 'staff@example.com';
+```
 
-## 3. Set up Supabase
+Use `organizer` or `admin` for scanners and the mentor summary. Use `mentor`
+for people working the request queue. Mentors need to save a profile and
+mark themselves available before claiming a request.
 
-1. Create a free project at supabase.com.
-2. In **Project Settings > API**, copy the project URL and the publishable key (an older project may call it the anon key; either works).
-3. Open **SQL Editor**, paste in `supabase/schema.sql` and run it.
-4. In **Authentication > URL Configuration**, set **Site URL** to the production URL (https://hookem-rho.vercel.app) and add `http://localhost:3000/**` to the redirect URLs.
-5. In **Authentication > Email Templates > Confirm signup**, change the link to:
-   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
-   Only needed if signup is turned on.
+## Event-day check
 
-## 4. Add the environment variables
+1. Sign in as an organizer and create an arrival station and one station per meal at `/staff/stations`.
+2. Open `/my-qr` as a hacker. Scan the badge from `/staff/scan` at arrival and at a meal. Scan it again at the same meal to confirm the duplicate message.
+3. Submit a request as the hacker at `/mentor-request`. Claim and resolve it as a mentor at `/mentor`, then check the status and rating as the hacker.
+4. Check the organizer's mentor summary at `/mentor/summary`.
 
-Copy `.env.example` to `.env.local` and fill in the two Supabase values.
-
-## 6. Create accounts and organizers
-
-- **If signup is on:** people create accounts from the login page.
-- **If accepted hackers get emailed login details instead:** leave `SIGNUP_ENABLED=false` and create users in Supabase under **Authentication > Users > Add user**.
-- **Organizers:** open the user in the dashboard and set their **app metadata** to `{"role": "organizer"}`. Organizers can read feedback; nobody else can. The same role can protect organizer pages later (TC08).
-
-Read feedback in the Supabase dashboard under **Table Editor > feedback**.
+Use the deployed HTTPS URL to test a phone camera. A phone on the same Wi-Fi
+can open the dev server's Network URL for manual pass-code entry over HTTP.

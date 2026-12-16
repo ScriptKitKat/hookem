@@ -5,8 +5,9 @@ import Link from 'next/link'
 import { AnnouncementEditor } from '@/components/announcement-editor'
 import { CalendarDays, Check, MapPin, ScanLine } from 'lucide-react'
 import type { Announcement, EventAnnouncement, CheckIns } from '@/lib/announcements'
-import { checkInToEvent, deleteAnnouncement } from '@/app/announcements/actions'
-import { EventCheckIn } from '@/components/event-check-in'
+import { recordEventAttendance, deleteAnnouncement } from '@/app/announcements/actions'
+import { QrScanner } from '@/components/qr-scanner'
+import type { QrScanResult } from '@/lib/user-qr'
 
 type Filter = 'all' | 'update' | 'event'
 
@@ -26,17 +27,18 @@ export function AnnouncementsFeed({ announcements, initialCheckIns, signedIn, ca
   announcements: Announcement[]; initialCheckIns: CheckIns; signedIn: boolean; canManage: boolean
 }) {
   const [filter, setFilter] = useState<Filter>('all')
-  const [checkIns, setCheckIns] = useState<CheckIns>(initialCheckIns)
+  const checkIns = initialCheckIns
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const [editing, setEditing] = useState<Announcement | 'new' | null>(null)
   const [selectedEvent, setSelectedEvent] = useState<EventAnnouncement | null>(null)
 
-  async function saveCheckIn(event: EventAnnouncement, value: string): Promise<string | null> {
-    const result = await checkInToEvent(event.id, value)
-    if (result.error || !result.checkedInAt) return result.error ?? 'Check-in could not be saved.'
-    setCheckIns((previous) => ({ ...previous, [event.id]: result.checkedInAt! }))
-    return null
+  async function scanAttendee(value: string): Promise<QrScanResult> {
+    if (!selectedEvent) return { error: 'Select an event first.' }
+    const result = await recordEventAttendance(selectedEvent.id, value)
+    if (result.error || !result.attendance) return { error: result.error ?? 'Attendance could not be saved.' }
+    const { displayName, alreadyPresent } = result.attendance
+    return { message: `${displayName}: ${alreadyPresent ? 'already marked present for' : 'marked present for'} ${selectedEvent.title}.` }
   }
 
   function remove(announcement: Announcement) {
@@ -68,7 +70,7 @@ export function AnnouncementsFeed({ announcements, initialCheckIns, signedIn, ca
       <div className="space-y-5" aria-live="polite" aria-relevant="additions removals">
         {visible.length === 0 && <p className="py-12 text-sm text-muted-foreground">No announcements here yet. Check back soon.</p>}
         {visible.map((announcement) => {
-          const checkedInAt = Object.hasOwn(checkIns, announcement.id) ? checkIns[announcement.id] : undefined
+          const attendance = Object.hasOwn(checkIns, announcement.id) ? checkIns[announcement.id] : undefined
           return (
             <article key={announcement.id} className="rounded-2xl border border-border bg-card p-6 md:p-8" aria-labelledby={`title-${announcement.id}`}>
               <div className="mb-5 flex flex-wrap items-center gap-3 text-xs">
@@ -88,15 +90,14 @@ export function AnnouncementsFeed({ announcements, initialCheckIns, signedIn, ca
                     <span className="flex items-center gap-2"><MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />{announcement.location}</span>
                   </div>
                   <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-border pt-6">
-                    {checkedInAt ? (
-                      <div role="status" className="flex items-center gap-2 text-sm text-primary"><Check className="size-4" aria-hidden="true" />Checked in <span className="text-xs text-muted-foreground">· saved to your account</span></div>
+                    {canManage && <button type="button" onClick={() => setSelectedEvent(announcement)} className="flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><ScanLine className="size-4" aria-hidden="true" />Scan attendee passes</button>}
+                    {!canManage && (attendance?.source === 'organizer_scan' ? (
+                      <div role="status" className="flex items-center gap-2 text-sm text-primary"><Check className="size-4" aria-hidden="true" />Marked present by an organizer</div>
                     ) : !signedIn ? (
-                      <Link href="/login?next=/announcements" className="text-sm underline underline-offset-4">Sign in to check in</Link>
+                      <Link href="/login?next=/my-qr" className="text-sm underline underline-offset-4">Sign in for your QR pass</Link>
                     ) : (
-                      <button type="button" onClick={() => setSelectedEvent(announcement)} className="flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:opacity-50">
-                        <ScanLine className="size-4" aria-hidden="true" />Scan to check in
-                      </button>
-                    )}
+                      <div className="text-sm text-muted-foreground">{attendance ? 'Previous self-check-in saved. Show your pass to an organizer to confirm attendance.' : 'Show your QR pass to an organizer at this event.'} <Link href="/my-qr" className="text-foreground underline underline-offset-4">My QR pass</Link></div>
+                    ))}
 
                   </div>
                 </>
@@ -106,7 +107,7 @@ export function AnnouncementsFeed({ announcements, initialCheckIns, signedIn, ca
         })}
       </div>
 
-      {selectedEvent && <EventCheckIn event={selectedEvent} onCheckIn={saveCheckIn} onClose={() => setSelectedEvent(null)} />}
+      {canManage && selectedEvent && <QrScanner title={selectedEvent.title} description="Scan an attendee’s personal QR pass to mark them present for this event." onScan={scanAttendee} onClose={() => setSelectedEvent(null)} />}
     </>
   )
 }

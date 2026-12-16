@@ -27,7 +27,15 @@ export default async function LoginPage({
           Sign in to Hook ’Em Hacks
         </h1>
         <p className="mt-2 text-muted-foreground">
-          {destination === '/apply' ? 'Sign in to start or continue your application.' : destination === '/announcements' ? 'Sign in to save event check-ins to your account.' : 'Sign in with your hacker account.'}
+          {destination.startsWith('/mentor')
+            ? 'Sign in to access mentor support.'
+            : destination.startsWith('/staff/')
+              ? 'Sign in with your organizer account to manage check-ins.'
+              : destination === '/apply'
+                ? 'Sign in to start or continue your application.'
+                : destination === '/my-qr' || destination === '/announcements'
+                  ? 'Sign in to show your QR pass and view your attendance.'
+                  : 'Sign in with your hacker account.'}
         </p>
         <div className="mt-8">
           <LoginForm signupEnabled={signupEnabled} notice={notice} next={destination === '/' ? undefined : destination} />
