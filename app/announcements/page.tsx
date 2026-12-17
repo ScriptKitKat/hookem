@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ArrowUpRight } from 'lucide-react'
 import { BrandMenu } from '@/components/brand-menu'
@@ -25,18 +26,14 @@ const mentorLinks = {
 export default async function AnnouncementsPage() {
   let announcements: Announcement[] = []
   const checkIns: CheckIns = {}
-  let signedIn = false
-  let mentorPage: ReturnType<typeof mentorPageForRole> | null = null
-  let canManage = false
   let loadError: string | null = null
+  const client = await createClient()
+  const { data: { user } } = await client.auth.getUser()
+  if (!user) redirect('/login?next=/announcements')
+
+  const mentorPage = mentorPageForRole(user.app_metadata.role)
+  const canManage = canManageAnnouncements(user.app_metadata.role)
   try {
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) throw new Error('Missing configuration')
-    const client = await createClient()
-    const { data: { user }, error: authError } = await client.auth.getUser()
-    if (authError && authError.name !== 'AuthSessionMissingError') throw authError
-    signedIn = Boolean(user)
-    if (user) mentorPage = mentorPageForRole(user.app_metadata.role)
-    canManage = canManageAnnouncements(user?.app_metadata.role)
     const { data, error } = await client.from('announcements').select('id,type,title,body,published_at,event_when,location').order('published_at', { ascending: false })
     if (error) throw error
     announcements = (data ?? []).map((row) => ({
@@ -44,11 +41,9 @@ export default async function AnnouncementsPage() {
       publishedAt: row.published_at.slice(0, 10),
       ...(row.type === 'event' ? { when: row.event_when, location: row.location } : {}),
     })) as Announcement[]
-    if (user) {
-      const result = await client.from('event_check_ins').select('event_id,checked_in_at,source').eq('user_id', user.id)
-      if (result.error) throw result.error
-      for (const row of result.data ?? []) checkIns[row.event_id] = { checkedInAt: row.checked_in_at, source: row.source }
-    }
+    const result = await client.from('event_check_ins').select('event_id,checked_in_at,source').eq('user_id', user.id)
+    if (result.error) throw result.error
+    for (const row of result.data ?? []) checkIns[row.event_id] = { checkedInAt: row.checked_in_at, source: row.source }
   } catch {
     loadError = 'Announcements could not be loaded. Please try again later.'
   }
@@ -70,18 +65,19 @@ export default async function AnnouncementsPage() {
             <p className="max-w-md text-pretty text-sm leading-relaxed text-muted-foreground md:text-base">
               Announcements, Updates and Event Check-ins.
             </p>
-            <a href="mailto:team@hookemhacks.com?subject=Join%20the%20waitlist" className="flex w-fit items-center gap-2 text-sm transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Link href="/apply" className="flex w-fit items-center gap-2 text-sm transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
               Apply <ArrowUpRight className="size-4" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         </div>
         <div className="mb-8 flex flex-wrap items-center justify-end gap-5 text-sm">
           {canManage && <Link href="/staff/scan" className="rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Station check-in</Link>}
-          {!canManage && <QrPassButton signedIn={signedIn} />}
+          {canManage && <Link href="/organizer-review" className="rounded-full border border-border px-5 py-3 font-medium hover:border-primary">Applications</Link>}
+          {!canManage && <QrPassButton />}
           {mentorPage && <Link href={mentorPage} className="underline underline-offset-4 hover:text-primary">{mentorLinks[mentorPage]}</Link>}
-          {signedIn && <form action={signOut}><button className="underline underline-offset-4">Sign out</button></form>}
+          <form action={signOut}><button className="underline underline-offset-4">Sign out</button></form>
         </div>
-        {loadError ? <p role="alert">{loadError}</p> : <AnnouncementsFeed announcements={announcements} initialCheckIns={checkIns} signedIn={signedIn} canManage={canManage} />}
+        {loadError ? <p role="alert">{loadError}</p> : <AnnouncementsFeed announcements={announcements} initialCheckIns={checkIns} signedIn canManage={canManage} />}
       </section>
 
       <footer className="flex flex-col gap-2 border-t border-border py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">

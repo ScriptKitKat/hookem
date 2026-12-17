@@ -30,8 +30,8 @@ no target user ID. Anonymous callers cannot use any QR RPC.
   for records and never a display name for authorization.
 - `public.can_scan_user_qr()`: checks current protected account metadata for
   `organizer`/`admin`. It is independent of announcement permissions, even though
-  the initial allowed roles are the same. The shared organizer-review password
-  does not grant QR privileges.
+  the initial allowed roles are the same. Organizer application review uses the
+  same trusted account roles.
 - `private.resolve_user_qr(p_code)`: for transactional feature RPCs. It checks
   organizer authorization, validates and resolves the pass, and share-locks it
   until the operation completes. Pass replacement serializes with these writes.

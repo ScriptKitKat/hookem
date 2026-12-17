@@ -2,7 +2,6 @@
 
 Use Node.js 22 or newer. Install dependencies with pnpm, copy `.env.example` to
 `.env.local`, and fill in the project URL and publishable key from Supabase.
-No service-role key is used by this app.
 
 Follow [Supabase setup](SETUP.md) to install the schema for your project.
 The legacy upgrade preserves announcements and attendance rows, adds personal
@@ -26,9 +25,8 @@ Roles come from protected app metadata, never editable user metadata.
 Database functions read current metadata, so role removal immediately blocks
 writes. Refresh the page after assigning or removing roles to update controls.
 
-The feed stays public. Sign-in is required to show a personal pass. `/login` uses the cookie
-session implementation shared with develop. The proxy keeps announcements public,
-preserves protected application and resources routes, and refreshes sessions.
+The feed and personal passes require sign-in. The announcement page and database
+policy both enforce account access. The proxy refreshes the login session.
 The announcement sign-in link returns users to `/announcements`; application
 sign-in still returns to `/apply`. Password recovery retains its separate flow.
 Users can read their own event check-ins. Organizers and admins can record

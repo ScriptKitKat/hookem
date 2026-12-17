@@ -22,7 +22,7 @@ export async function AuthNavItem({ className }: { className?: string }) {
 
   if (signedIn) return <SignOutButton className={className} />
 
-  const signupEnabled = process.env.SIGNUP_ENABLED === 'true'
+  const signupEnabled = process.env.SIGNUP_ENABLED !== 'false'
   return (
     <Link href="/login" className={className}>
       {signupEnabled ? 'Log in / Sign up' : 'Log in'}

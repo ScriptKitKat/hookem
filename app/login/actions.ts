@@ -1,5 +1,6 @@
 'use server'
 
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { loginDestination } from '@/lib/auth-navigation'
@@ -25,9 +26,9 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
 }
 
 export async function signup(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  // Signup is off unless SIGNUP_ENABLED=true. Checked here on the server,
+  // SIGNUP_ENABLED=false explicitly closes signup. Checked here on the server,
   // so hiding the button isn't the only thing stopping people.
-  if (process.env.SIGNUP_ENABLED !== 'true') {
+  if (process.env.SIGNUP_ENABLED === 'false') {
     return { error: 'Signup is closed. Sign in with the details we sent you.' }
   }
 
@@ -46,10 +47,19 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.signUp({ email, password })
+  const { data, error } = await supabase.auth.signUp({ email, password })
 
   if (error) {
     return { error: 'We couldn’t create that account. Check your details and try again.' }
+  }
+
+  const destination = loginDestination(formData.get('next'))
+  if (data.session) redirect(destination)
+  if (destination !== '/') {
+    const cookieStore = await cookies()
+    cookieStore.set('hookem-signup-next', destination, {
+      httpOnly: true, sameSite: 'lax', path: '/auth/confirm', maxAge: 60 * 60,
+    })
   }
 
   return { message: 'Check your email for a link to confirm your account, then sign in.' }

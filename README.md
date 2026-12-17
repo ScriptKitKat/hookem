@@ -20,6 +20,8 @@ Open **Announcements** (`/announcements`) in the running app for the role-specif
 
 | Who | Where | What they do |
 | --- | --- | --- |
+| Applicant | `/apply` | Fill out the application and optionally upload a PDF résumé. |
+| Organizer or admin | `/organizer-review` | Open Applications from Announcements to review submissions and download résumés. |
 | Hacker | `/my-qr` | Show the same personal badge at arrival and meals, and see recorded check-ins. |
 | Organizer or admin | `/staff/stations` | Set up the arrival station and a separate station for each meal. |
 | Organizer or admin | `/staff/scan` | Pick a station and scan each hacker's badge. Repeat scans show the original check-in. |

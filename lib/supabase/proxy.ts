@@ -4,7 +4,7 @@ import { loginDestination } from '@/lib/auth-navigation'
 
 // Pages anyone can open without signing in.
 // To make the resources page public, add '/resources' to this list.
-const PUBLIC_PATHS = ['/2027', '/hacktoberfest', '/announcements', '/login', '/auth', '/forgot-password', '/reset-password']
+const PUBLIC_PATHS = ['/2027', '/hacktoberfest', '/login', '/auth', '/forgot-password', '/reset-password']
 
 function isPublic(pathname: string) {
   return pathname === '/' || PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
@@ -15,9 +15,9 @@ export async function updateSession(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
-  // Keep marketing and announcements accessible; fail closed for protected routes.
+  // Keep marketing accessible; fail closed for protected routes.
   if (!url || !key) {
-    if (pathname === '/' || pathname === '/2027' || pathname === '/hacktoberfest' || pathname === '/announcements') {
+    if (pathname === '/' || pathname === '/2027' || pathname === '/hacktoberfest') {
       return NextResponse.next()
     }
     return new NextResponse(
@@ -50,7 +50,8 @@ export async function updateSession(request: NextRequest) {
 
   response.headers.set('Cache-Control', 'private, no-store')
 
-  if (!user && !isPublic(pathname)) {
+  const hasOwnApiAuth = pathname === '/api/application' || pathname === '/api/organizer-review'
+  if (!user && !isPublic(pathname) && !hasOwnApiAuth) {
     const loginUrl = new URL('/login', request.url)
     const destination = loginDestination(pathname)
     if (destination !== '/') loginUrl.searchParams.set('next', destination)

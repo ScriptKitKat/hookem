@@ -13,7 +13,7 @@ export default async function LoginPage({
 }) {
   const { error, next } = await searchParams
   const destination = loginDestination(next)
-  const signupEnabled = process.env.SIGNUP_ENABLED === 'true'
+  const signupEnabled = process.env.SIGNUP_ENABLED !== 'false'
 
   const notice =
     error === 'confirm'
@@ -29,13 +29,15 @@ export default async function LoginPage({
         <p className="mt-2 text-muted-foreground">
           {destination.startsWith('/mentor')
             ? 'Sign in to access mentor support.'
-            : destination.startsWith('/staff/')
-              ? 'Sign in with your organizer account to manage check-ins.'
+            : destination.startsWith('/staff/') || destination === '/organizer-review'
+              ? 'Sign in with your organizer account.'
               : destination === '/apply'
                 ? 'Sign in to start or continue your application.'
-                : destination === '/my-qr' || destination === '/announcements'
-                  ? 'Sign in to show your QR pass and view your attendance.'
-                  : 'Sign in with your hacker account.'}
+                : destination === '/announcements'
+                  ? 'Sign in or create an account to view announcements.'
+                  : destination === '/my-qr'
+                    ? 'Sign in to show your QR pass and view your attendance.'
+                    : 'Sign in with your hacker account.'}
         </p>
         <div className="mt-8">
           <LoginForm signupEnabled={signupEnabled} notice={notice} next={destination === '/' ? undefined : destination} />

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { loginDestination } from '../lib/auth-navigation.ts'
 
 test('login preserves application, QR, station and mentor destinations', () => {
-  for (const path of ['/apply', '/announcements', '/my-qr', '/staff/scan', '/staff/stations', '/mentor-request', '/mentor', '/mentor/summary']) {
+  for (const path of ['/apply', '/organizer-review', '/announcements', '/my-qr', '/staff/scan', '/staff/stations', '/mentor-request', '/mentor', '/mentor/summary']) {
     assert.equal(loginDestination(path), path)
   }
 })

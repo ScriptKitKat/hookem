@@ -2,6 +2,7 @@
 export function loginDestination(value: unknown) {
   switch (value) {
     case '/apply':
+    case '/organizer-review':
     case '/announcements':
     case '/my-qr':
     case '/staff/scan':

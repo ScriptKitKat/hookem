@@ -1,5 +1,5 @@
 -- SQLITE ONLY: do not run this file in the Supabase/PostgreSQL SQL editor.
--- Initialize locally with npm run db:init; the application API also loads it.
+-- Retained for the legacy SQLite prototype, migration utility, and local tests.
 -- For a new Supabase project, run supabase/schema.sql (the complete setup).
 -- For an existing project, follow the Supabase migration sequence in docs/SETUP.md.
 -- Local prototype schema. Applicant identity is a hashed browser-session token
