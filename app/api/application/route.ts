@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await db.from('event_applications').select(applicationColumns).eq('owner_id', user.id).maybeSingle()
     if (error) throw new Error(error.code)
     if (request.nextUrl.searchParams.get('resume') === '1') {
-      if (!data) throw new RequestError('Résumé not found.', 404)
+      if (!data || data.status !== 'draft') throw new RequestError('Résumé not found.', 404)
       return await resumeResponse(db, data.id, data.resume, headers)
     }
     return json({ application: data ? ownApplication(data) : null })

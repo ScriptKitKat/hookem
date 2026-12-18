@@ -1,24 +1,11 @@
 import Link from 'next/link'
 import { SignOutButton } from '@/components/sign-out-button'
-import { createClient } from '@/lib/supabase/server'
+import { hasSignedInUser } from '@/lib/supabase/signed-in-user'
 
 // Nav item that shows "Log in" for visitors and "Sign out" for signed-in users.
 // Server component: it checks the session cookie on each request.
 export async function AuthNavItem({ className }: { className?: string }) {
-  let signedIn = false
-
-  // Public pages still load if Supabase isn't configured; they just show "Log in".
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    try {
-      const supabase = await createClient()
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      signedIn = Boolean(user)
-    } catch {
-      signedIn = false
-    }
-  }
+  const signedIn = await hasSignedInUser()
 
   if (signedIn) return <SignOutButton className={className} />
 

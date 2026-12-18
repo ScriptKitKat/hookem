@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { createClient as sessionClient } from '@/lib/supabase/server'
-import { readResponses, schoolName, type Responses, type ResumeInfo, type StoredApplication } from '@/lib/hackathon-application'
+import { readResponses, schoolName, type ApplicationReceipt, type Responses, type ResumeInfo, type StoredApplication } from '@/lib/hackathon-application'
 import type { ApplicationResponses as LegacyResponses } from '@/lib/application'
 import type { ReviewDecision, ReviewSummary } from '@/lib/organizer-review'
 
@@ -44,12 +44,17 @@ type ApplicationRow = {
 
 export const applicationColumns = 'id,status,responses,resume,updated_at,submitted_at,reviewed_at,decision,revision,reviewer'
 
-export function ownApplication(row: ApplicationRow): StoredApplication {
+export function ownApplication(row: ApplicationRow): StoredApplication | ApplicationReceipt {
+  if (row.status === 'submitted') {
+    if (!row.submitted_at) throw new Error('Submitted application is missing its timestamp.')
+    return { status: 'submitted', submittedAt: row.submitted_at }
+  }
+
   const responses = readResponses(row.responses)
   if (!responses) throw new Error('Stored application has an unexpected response format.')
   return {
     id: row.id, status: row.status, responses, resume: row.resume, version: 1, event: '2027',
-    updatedAt: row.updated_at, submittedAt: row.submitted_at,
+    updatedAt: row.updated_at, submittedAt: null,
   }
 }
 

@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { AuthNavItem } from '@/components/auth-nav-item'
 import { BrandMenu } from '@/components/brand-menu'
 import { DotMatrixFlower } from '@/components/dot-matrix-flower'
+import { hasSignedInUser } from '@/lib/supabase/signed-in-user'
 
-export function Hero() {
+export async function Hero() {
+  const signedIn = await hasSignedInUser()
   return (
     <section className="relative flex min-h-svh flex-col px-6 py-6 md:px-10">
       <header className="relative z-20 flex flex-wrap items-center justify-between gap-5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
@@ -61,9 +63,9 @@ export function Hero() {
           >
             Apply now
           </Link>
-          <Link href="/announcements" className="rise mt-4 rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" style={{ animationDelay: '1s' }}>
+          {signedIn && <Link href="/announcements" className="rise mt-4 rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" style={{ animationDelay: '1s' }}>
             Announcements
-          </Link>
+          </Link>}
         </div>
       </div>
 

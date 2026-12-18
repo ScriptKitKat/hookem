@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { apiApplicationRepository } from '../lib/api-application-repository.ts'
 import { createApplication, readResponses, validateResponses, validateResume } from '../lib/hackathon-application.ts'
 
 function complete() {
@@ -40,4 +41,18 @@ test('validation enforces school fallback, .edu, a 15-word maximum, and explicit
 test('résumés use the PDF type, filename and upload size limits', () => {
   assert.equal(validateResume(new File(['%PDF-1.7'], 'resume.pdf', { type: 'application/pdf' })), null)
   assert.match(validateResume(new File(['plain'], 'resume.txt', { type: 'text/plain' })), /PDF/)
+})
+
+test('submitting and returning to the portal use the same receipt without fetching a résumé', async t => {
+  const receipt = { status: 'submitted', submittedAt: '2027-01-12T17:30:00.000Z' }
+  const requests = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push([url, options.method ?? 'GET'])
+    return Response.json({ application: receipt })
+  })
+
+  const application = { ...createApplication(), responses: complete() }
+  assert.deepEqual(await apiApplicationRepository.submit(application), receipt)
+  assert.deepEqual(await apiApplicationRepository.load(), receipt)
+  assert.deepEqual(requests, [['/api/application', 'POST'], ['/api/application', 'GET']])
 })

@@ -1,10 +1,10 @@
-import type { Application, ApplicationRepository, StoredApplication } from './hackathon-application'
+import type { Application, ApplicationReceipt, ApplicationRepository, StoredApplication } from './hackathon-application'
 
 const endpoint = '/api/application'
 let lastResume: File | null = null
-let loading: Promise<Application | null> | null = null
+let loading: Promise<Application | ApplicationReceipt | null> | null = null
 
-async function readResult(response: Response): Promise<StoredApplication | null> {
+async function readResult(response: Response): Promise<StoredApplication | ApplicationReceipt | null> {
   const result = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(result.error || 'Could not reach the application service. Please try again.')
   return result.application
@@ -28,14 +28,14 @@ async function write(application: Application, action: 'save' | 'submit') {
   if (application.resume && application.resume !== lastResume) body.set('resume', application.resume)
   const stored = await readResult(await fetch(endpoint, { method: 'POST', body }))
   if (!stored) throw new Error('The application service did not return your application. Please reload.')
-  lastResume = application.resume
-  return { ...stored, resume: application.resume }
+  lastResume = stored.status === 'draft' ? application.resume : null
+  return stored
 }
 
-async function load(): Promise<Application | null> {
+async function load(): Promise<Application | ApplicationReceipt | null> {
   lastResume = null
   const stored = await readResult(await fetch(endpoint, { cache: 'no-store' }))
-  return stored ? restore(stored) : null
+  return stored?.status === 'draft' ? restore(stored) : stored
 }
 
 export const apiApplicationRepository: ApplicationRepository = {
@@ -44,5 +44,9 @@ export const apiApplicationRepository: ApplicationRepository = {
     return loading
   },
   async saveDraft(application) { await write(application, 'save') },
-  submit(application) { return write(application, 'submit') },
+  async submit(application) {
+    const receipt = await write(application, 'submit')
+    if (receipt.status !== 'submitted') throw new Error('Could not confirm submission. Reload to check your application.')
+    return receipt
+  },
 }

@@ -29,10 +29,6 @@ export default function ApplyPage() {
       <main id="application" className="portal mx-auto max-w-3xl py-16 md:py-24">
         <p className="text-sm text-primary">Hook &apos;Em Hacks 2027</p>
         <h1 className="mt-3 text-4xl font-medium tracking-tight sm:text-5xl">Application Portal</h1>
-        <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">Start here, save your progress, and return when you&apos;re ready.</p>
-        <p className="mt-6 rounded-lg border border-border p-4 text-sm leading-relaxed text-muted-foreground">
-          Sign in with the same account to return to your application. Submitted applications are available to organizers for review.
-        </p>
         <ApplicantPortal />
       </main>
       <Faq />

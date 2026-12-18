@@ -35,13 +35,18 @@ const emptyResponses = {
 }
 
 export type Responses = typeof emptyResponses
-export type Application = Omit<LegacyRecord, 'responses'> & { responses: Responses }
+export type Application = Omit<LegacyRecord, 'responses' | 'status' | 'submittedAt'> & {
+  responses: Responses
+  status: 'draft'
+  submittedAt: null
+}
+export type ApplicationReceipt = { status: 'submitted'; submittedAt: string }
 export type ResumeInfo = { name: string; type: string; size: number; lastModified: number }
 export type StoredApplication = Omit<Application, 'resume'> & { resume: ResumeInfo | null }
 export type ApplicationRepository = {
-  load(): Promise<Application | null>
+  load(): Promise<Application | ApplicationReceipt | null>
   saveDraft(application: Application): Promise<void>
-  submit(application: Application): Promise<Application>
+  submit(application: Application): Promise<ApplicationReceipt>
 }
 
 export const resumeByteLimit = 4 * 1024 * 1024

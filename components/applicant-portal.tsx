@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   applicationLabels, createApplication, experienceOptions, hackathonOptions, validateResponses, validateResume,
-  wordCount, yesNoOptions, type Application as ApplicationRecord, type ApplicationRepository, type Responses,
+  wordCount, yesNoOptions, type Application as ApplicationRecord, type ApplicationReceipt, type ApplicationRepository, type Responses,
 } from '@/lib/hackathon-application'
-import { colleges } from '@/lib/colleges'
+import { SchoolPicker } from '@/components/school-picker'
 import { apiApplicationRepository } from '@/lib/api-application-repository'
 
 const fields = [
@@ -27,14 +27,13 @@ function formatTime(value: string) {
 }
 
 export function ApplicantPortal({ repository = apiApplicationRepository }: { repository?: ApplicationRepository }) {
-  const [application, setApplication] = useState<ApplicationRecord | null>(null)
+  const [application, setApplication] = useState<ApplicationRecord | ApplicationReceipt | null>(null)
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
   const [saveMessage, setSaveMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [fileError, setFileError] = useState('')
   const [reviewing, setReviewing] = useState(false)
-  const [schoolSearch, setSchoolSearch] = useState('')
   const [resumeUrl, setResumeUrl] = useState('')
   const dirty = useRef(false)
   const latestDraft = useRef<ApplicationRecord | null>(null)
@@ -48,19 +47,22 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
     repository.load().then(saved => {
       if (!active) return
       const initial = saved ?? createApplication()
-      latestDraft.current = initial
       setApplication(initial)
-      setSaveMessage(saved ? `Application loaded. Last saved ${formatTime(saved.updatedAt)}.` : 'Your progress saves automatically to your account.')
+      if (initial.status === 'draft') {
+        latestDraft.current = initial
+        setSaveMessage(saved ? `Application loaded. Last saved ${formatTime(initial.updatedAt)}.` : 'Your progress saves automatically to your account.')
+      }
     }).catch(reason => { if (active) setLoadError(reason.message) })
     return () => { active = false }
   }, [repository])
 
+  const resume = application?.status === 'draft' ? application.resume : null
   useEffect(() => {
-    if (!application?.resume) { setResumeUrl(''); return }
-    const url = URL.createObjectURL(application.resume)
+    if (!resume) { setResumeUrl(''); return }
+    const url = URL.createObjectURL(resume)
     setResumeUrl(url)
     return () => URL.revokeObjectURL(url)
-  }, [application?.resume])
+  }, [resume])
 
   useEffect(() => {
     if (!application || application.status !== 'draft' || !dirty.current || busy) return
@@ -121,12 +123,12 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
   }
 
   function updateResponse<K extends keyof Responses>(key: K, value: Responses[K]) {
-    if (application) update({ responses: { ...application.responses, [key]: value } })
+    if (application?.status === 'draft') update({ responses: { ...application.responses, [key]: value } })
   }
 
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!application) return
+    if (application?.status !== 'draft') return
     const problem = validateResponses(application.responses)
     if (problem) { setError(problem); return }
     setError('')
@@ -134,12 +136,13 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
   }
 
   async function submit() {
-    if (!application || busy) return
+    if (application?.status !== 'draft' || busy) return
     setBusy(true)
     setError('')
     try {
       const submitted = await enqueue(() => repository.submit(application))
       dirty.current = false
+      latestDraft.current = null
       setApplication(submitted)
       setReviewing(false)
     } catch (reason) {
@@ -150,11 +153,19 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
   if (loadError) return <p role="alert" className="mt-8 rounded-lg border border-border p-5">{loadError} Reload this page to try again.</p>
   if (!application) return <p role="status" className="mt-8">Loading your application…</p>
 
-  const submitted = application.status === 'submitted'
+  if (application.status === 'submitted') {
+    return (
+      <section aria-labelledby="receipt-title" className="mt-10 rounded-lg border border-border p-5 sm:p-6">
+        <h2 id="receipt-title" tabIndex={-1} ref={receiptRef} className="text-xl font-medium">Application submitted</h2>
+        <time dateTime={application.submittedAt} className="mt-2 block text-sm text-muted-foreground">
+          {formatTime(application.submittedAt)}
+        </time>
+      </section>
+    )
+  }
+
   const r = application.responses
   const count = wordCount(r.hotTake)
-  const schoolQuery = schoolSearch.trim().toLowerCase().replace(/^ut\s+/, 'the university of texas at ')
-  const schoolMatches = colleges.filter(name => name.toLowerCase().includes(schoolQuery) || name === r.school)
   const selectClass = 'w-full rounded-md border border-input bg-card p-3'
   const agreements = [
     { key: 'conduct', required: true, prompt: <>I have read and agree to the {policyLink('code-of-conduct.md', 'MLH Code of Conduct')}.</> },
@@ -186,27 +197,14 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
 
   return (
     <div className="mt-10">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
-        <h2 className="text-xl font-medium">{submitted ? 'Your application' : 'Your application · Draft'}</h2>
-        <span className="rounded-md border border-border px-3 py-1 text-sm">{submitted ? 'Submitted' : 'In progress'}</span>
-      </div>
-
-      {submitted ? (
-        <section aria-labelledby="receipt-title" className="mt-6 rounded-lg border border-border p-5 sm:p-6">
-          <h3 id="receipt-title" tabIndex={-1} ref={receiptRef} className="text-xl font-medium">Application submitted</h3>
-          <p className="mt-3 leading-relaxed text-muted-foreground">Your application has been submitted.</p>
-          <dl className="mt-4 grid gap-3 text-sm">
-            <div><dt className="text-muted-foreground">Application ID</dt><dd className="break-all">{application.id}</dd></div>
-            <div><dt className="text-muted-foreground">Submitted</dt><dd>{formatTime(application.submittedAt!)}</dd></div>
-          </dl>
-        </section>
-      ) : <p role="status" aria-live="polite" className="mt-4 text-sm text-muted-foreground">{saveMessage}</p>}
+      <h2 className="border-b border-border pb-5 text-xl font-medium">Your application · Draft</h2>
+      <p role="status" aria-live="polite" className="mt-4 text-sm text-muted-foreground">{saveMessage}</p>
 
       <p ref={errorRef} tabIndex={-1} role={error ? 'alert' : undefined} className={error ? 'mt-5 rounded-lg border border-primary p-4 text-sm' : 'sr-only'}>{error}</p>
 
       <form onSubmit={review} className="mt-8 space-y-10">
-        {!submitted && <p className="text-sm text-muted-foreground">Fields are required unless marked optional. You can save an incomplete draft.</p>}
-        <fieldset disabled={submitted || busy}>
+        <p className="text-sm text-muted-foreground">Fields are required unless marked optional. You can save an incomplete draft.</p>
+        <fieldset disabled={busy}>
           <legend className="mb-5 text-lg font-medium">Personal information</legend>
           <div className="grid gap-5 sm:grid-cols-2">
             {fields.map(field => (
@@ -218,28 +216,13 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
                   onChange={event => updateResponse(field.key, event.target.value)} />
               </div>
             ))}
-            <div className="space-y-2 sm:col-span-2">
-              {!submitted && <>
-                <label htmlFor="school-search" className="block text-sm">Find your school</label>
-                <input id="school-search" type="search" value={schoolSearch} placeholder="Search by school name"
-                  onChange={event => setSchoolSearch(event.target.value)} />
-              </>}
-              <label htmlFor="school" className="block text-sm">{applicationLabels.school}</label>
-              <select id="school" required className={selectClass} value={r.school} onChange={event => updateResponse('school', event.target.value)}>
-                <option value="" disabled>{schoolMatches.length ? 'Select your school' : 'No matches. Select Other below.'}</option>
-                {schoolMatches.map(name => <option key={name}>{name}</option>)}
-                <option>Other</option>
-              </select>
-              {r.school === 'Other' && <>
-                <label htmlFor="school-other" className="block text-sm">School name</label>
-                <input id="school-other" required maxLength={200} value={r.schoolOther}
-                  onChange={event => updateResponse('schoolOther', event.target.value)} />
-              </>}
+            <div className="sm:col-span-2">
+              <SchoolPicker responses={r} onChange={school => update({ responses: { ...r, ...school } })} />
             </div>
           </div>
         </fieldset>
 
-        <fieldset disabled={submitted || busy} className="space-y-5">
+        <fieldset disabled={busy} className="space-y-5">
           <legend className="mb-5 text-lg font-medium">Application</legend>
           {([['experience', experienceOptions], ['hackathons', hackathonOptions]] as const).map(([key, options]) => (
             <div key={key}>
@@ -258,7 +241,7 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
           ))}
           <div>
             <label htmlFor="resume" className="mb-2 block text-sm">Résumé (optional)</label>
-            {!submitted && <input id="resume" type="file" accept=".pdf,application/pdf"
+            <input id="resume" type="file" accept=".pdf,application/pdf"
               aria-describedby="resume-help resume-error" aria-invalid={Boolean(fileError)}
               onChange={event => {
                 const file = event.target.files?.[0]
@@ -267,7 +250,7 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
                 setFileError(problem ?? '')
                 if (problem) { event.target.value = ''; return }
                 update({ resume: file })
-              }} />}
+              }} />
             <p id="resume-help" className="mt-2 text-sm text-muted-foreground">PDF, up to 4 MB.</p>
             <p id="resume-error" role={fileError ? 'alert' : undefined} className="mt-2 text-sm text-primary">{fileError}</p>
             {application.resume && resumeUrl && <p className="mt-2 break-all text-sm"><a href={resumeUrl} download={application.resume.name} className="underline underline-offset-4">{application.resume.name}</a></p>}
@@ -285,7 +268,7 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
           </div>
         </fieldset>
 
-        <fieldset disabled={submitted || busy} className="space-y-6 text-sm">
+        <fieldset disabled={busy} className="space-y-6 text-sm">
           <legend className="mb-5 text-lg font-medium">Agreements and accommodations</legend>
           {agreements.slice(0, 3).map(renderAgreement)}
           {renderYesNo('mlhEmails')}
@@ -294,7 +277,7 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
           {renderYesNo('accessibility')}
         </fieldset>
 
-        {!submitted && <div className="border-t border-border pt-6">
+        <div className="border-t border-border pt-6">
           <p className="mb-5 text-sm text-muted-foreground">Review your answers above. Once submitted, your application cannot be changed.</p>
           {reviewing ? <div className="rounded-lg border border-primary p-5">
             <h3 className="font-medium" tabIndex={-1} ref={reviewRef}>Ready to submit?</h3>
@@ -308,7 +291,7 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
             <button type="button" disabled={busy} className="portal-secondary" onClick={() => void save(application)}>Save progress</button>
             <span aria-hidden="true" className="self-center text-sm text-muted-foreground">{saveMessage}</span>
           </div>}
-        </div>}
+        </div>
       </form>
     </div>
   )

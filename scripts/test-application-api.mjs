@@ -7,6 +7,9 @@ for (const path of ['/api/application', '/api/application?resume=1', '/api/organ
   assert.equal(response.status, 401, path)
   assert.match(response.headers.get('cache-control') ?? '', /no-store/, path)
 }
+const home = await fetch(origin, { redirect: 'manual' })
+assert.equal(home.status, 200)
+assert.doesNotMatch(await home.text(), /href=["']\/announcements["']/)
 const announcements = await fetch(origin + '/announcements', { redirect: 'manual' })
 assert.ok([302, 303, 307, 308].includes(announcements.status))
 const destination = new URL(announcements.headers.get('location'), origin)

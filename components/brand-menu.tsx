@@ -1,12 +1,14 @@
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
+import { hasSignedInUser } from '@/lib/supabase/signed-in-user'
 
 const links = [
-  { href: '/announcements', label: 'Announcements', className: 'text-foreground hover:text-primary' },
+  { href: '/announcements', label: 'Announcements', requiresSignIn: true, className: 'text-foreground hover:text-primary' },
   { href: '/hacktoberfest', label: 'Hacktoberfest', className: 'text-primary hover:text-primary/80' },
 ]
 
-export function BrandMenu() {
+export async function BrandMenu() {
+  const signedIn = await hasSignedInUser()
   return (
     <div className="group relative">
       <Link
@@ -23,7 +25,7 @@ export function BrandMenu() {
 
       <div className="invisible absolute left-0 top-full z-20 pt-3 opacity-0 transition-all duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
         <ul className="flex min-w-44 flex-col gap-1 rounded-xl border border-border bg-background/90 p-2 normal-case tracking-normal shadow-2xl backdrop-blur-md">
-          {links.map((link) => (
+          {links.filter(link => signedIn || !link.requiresSignIn).map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
