@@ -1,9 +1,21 @@
-// To add a sponsor, replace a placeholder name below (or add a new line).
+// Replace each temporary label when the sponsor is ready to announce.
 // Add an optional `href` to make the name a link to the sponsor's website.
-const sponsors: { name: string; href?: string }[] = [
-  { name: 'Sponsor name 1' },
-  { name: 'Sponsor name 2' },
-  { name: 'Sponsor name 3' },
+const sponsors: { id: string; name: string; href?: string }[] = [
+  {
+    id: 'sponsor-1',
+    // name: 'Sponsor name 1',
+    name: 'Coming soon',
+  },
+  {
+    id: 'sponsor-2',
+    // name: 'Sponsor name 2',
+    name: 'Coming soon',
+  },
+  {
+    id: 'sponsor-3',
+    // name: 'Sponsor name 3',
+    name: 'Coming soon',
+  },
 ]
 
 export function Sponsors() {
@@ -16,7 +28,7 @@ export function Sponsors() {
 
         <ul className="grid gap-10 sm:grid-cols-3 md:gap-12">
           {sponsors.map((sponsor) => (
-            <li key={sponsor.name} className="flex flex-col gap-3 border-t border-border pt-6">
+            <li key={sponsor.id} className="flex flex-col gap-3 border-t border-border pt-6">
               <h3 className="font-serif text-2xl italic">
                 {sponsor.href ? (
                   <a href={sponsor.href} className="transition-colors hover:text-primary">
