@@ -1,11 +1,33 @@
 'use server'
 
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { loginDestination } from '@/lib/auth-navigation'
 
 export type AuthState = { error?: string; message?: string }
+
+export async function loginWithGoogle(formData: FormData) {
+  const next = loginDestination(formData.get('next'))
+  const origin = (await headers()).get('origin')
+  const failure = `/login?error=google&next=${encodeURIComponent(next)}`
+  // Google can create accounts on first sign-in.
+  if (!origin || origin === 'null' || process.env.SIGNUP_ENABLED === 'false') redirect(failure)
+
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: new URL('/auth/callback', origin).href },
+  })
+  if (error || !data.url) redirect(failure)
+
+  const store = await cookies()
+  store.set('hookem-google-next', next, {
+    httpOnly: true, sameSite: 'lax', secure: origin.startsWith('https:'),
+    path: '/auth/callback', maxAge: 600,
+  })
+  redirect(data.url)
+}
 
 export async function login(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get('email') ?? '').trim()

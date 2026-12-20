@@ -4,7 +4,7 @@ import { loginDestination } from '@/lib/auth-navigation'
 
 // Pages anyone can open without signing in.
 // To make the resources page public, add '/resources' to this list.
-const PUBLIC_PATHS = ['/2027', '/hacktoberfest', '/login', '/auth', '/forgot-password', '/reset-password']
+const PUBLIC_PATHS = ['/2027', '/login', '/auth', '/forgot-password', '/reset-password']
 
 function isPublic(pathname: string) {
   return pathname === '/' || PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
@@ -12,12 +12,17 @@ function isPublic(pathname: string) {
 
 export async function updateSession(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
+  // Retired links should not prompt visitors to sign in.
+  if (pathname === '/hacktoberfest' || pathname.startsWith('/hacktoberfest/')) {
+    return new NextResponse('Not found', { status: 404 })
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
   // Keep marketing accessible; fail closed for protected routes.
   if (!url || !key) {
-    if (pathname === '/' || pathname === '/2027' || pathname === '/hacktoberfest') {
+    if (pathname === '/' || pathname === '/2027') {
       return NextResponse.next()
     }
     return new NextResponse(

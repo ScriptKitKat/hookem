@@ -97,3 +97,10 @@ mark themselves available before claiming a request.
 
 Use the deployed HTTPS URL to test a phone camera. A phone on the same Wi-Fi
 can open the dev server's Network URL for manual pass-code entry over HTTP.
+
+## Google sign-in
+
+1. Create a Web application OAuth client in Google Cloud. Use the callback URL shown in Supabase Authentication → Providers → Google as the authorized redirect URI (`https://<project-ref>.supabase.co/auth/v1/callback`).
+2. Enable Google in Supabase and save the client ID and secret there. Keep the secret out of the frontend and repository.
+3. In Supabase Authentication → URL Configuration, add `http://localhost:3000/auth/callback` and the equivalent HTTPS URL on your deployed domain to Redirect URLs.
+4. With `SIGNUP_ENABLED=true`, open Apply now in a private window, continue with Google and verify you return to /apply. The app hides Google when signup is closed because first-time Google sign-in creates an account. Disable new signups in Supabase too for invite-only access.

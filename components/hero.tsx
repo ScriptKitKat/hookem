@@ -20,9 +20,6 @@ export async function Hero() {
           <a href="#faq" className="transition-colors hover:text-foreground">
             FAQ
           </a>
-          <Link href="/apply" className="text-primary transition-colors hover:text-primary/80">
-            Apply
-          </Link>
           <Link href="/resources" className="transition-colors hover:text-foreground">
             Resources
           </Link>

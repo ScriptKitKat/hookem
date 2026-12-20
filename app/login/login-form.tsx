@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useActionState, useState } from 'react'
-import { login, signup, type AuthState } from './actions'
+import { login, loginWithGoogle, signup, type AuthState } from './actions'
 
 const initialState: AuthState = {}
 
@@ -10,15 +10,19 @@ const inputClass =
   'w-full rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#BF5700]'
 
 export function LoginForm({
+  children,
   signupEnabled,
   notice,
   next,
 }: {
+  children: React.ReactNode
   signupEnabled: boolean
   notice?: string
   next?: string
 }) {
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [mode, setMode] = useState<'login' | 'signup'>(
+    signupEnabled && next === '/apply' ? 'signup' : 'login',
+  )
   const [loginState, loginAction, loginPending] = useActionState(login, initialState)
   const [signupState, signupAction, signupPending] = useActionState(signup, initialState)
 
@@ -29,8 +33,36 @@ export function LoginForm({
   const isError = Boolean(state.error ?? (!state.message && notice))
 
   return (
-    <div>
-      <form key={mode} action={isSignup ? signupAction : loginAction} className="space-y-4">
+    <>
+      {isSignup ? (
+        <>
+          <h1 className="text-3xl font-semibold tracking-tight text-balance">Create an account</h1>
+          <p className="mt-2 text-muted-foreground">
+            {next === '/apply' ? 'Create your account to start your application.' : 'Join Hook ’Em Hacks.'}
+          </p>
+        </>
+      ) : children}
+      {signupEnabled && (
+        <form action={loginWithGoogle} className="mt-8">
+          {next && <input type="hidden" name="next" value={next} />}
+          <button
+            type="submit"
+            className="flex w-full items-center justify-center gap-3 rounded-md bg-white px-4 py-2.5 font-medium text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          >
+            <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z" />
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
+              <path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9Z" />
+              <path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36Z" />
+            </svg>
+            Continue with Google
+          </button>
+          <div className="mt-5 flex items-center gap-3 text-sm text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
+          </div>
+        </form>
+      )}
+      <form key={mode} action={isSignup ? signupAction : loginAction} className="mt-5 space-y-4">
         {next && <input type="hidden" name="next" value={next} />}
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
@@ -121,6 +153,6 @@ export function LoginForm({
           </button>
         </p>
       )}
-    </div>
+    </>
   )
 }
