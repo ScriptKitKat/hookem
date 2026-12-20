@@ -8,26 +8,28 @@ This repository is linked to a [v0](https://v0.app) project. You can continue de
 
 [Continue working on v0 →](https://v0.app/chat/projects/prj_gB7P6uemd46ANWAZ8ccIYXSExF7v)
 
-## Getting Started
+## Getting started
 
-First, run the development server:
+Use Node.js 22 or newer. Install dependencies with `npm ci` or
+`pnpm install --frozen-lockfile`, then follow [Supabase setup](docs/SETUP.md).
+Run `npm run dev` and open [localhost:3000](http://localhost:3000).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
+## Hackathon operations
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open **Announcements** (`/announcements`) in the running app for the role-specific tools.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Who | Where | What they do |
+| --- | --- | --- |
+| Applicant | `/apply` | Fill out the application and optionally upload a PDF résumé. |
+| Organizer or admin | `/organizer-review` | Open Applications from Announcements to review submissions and download résumés. |
+| Hacker | `/my-qr` | Show the same personal badge at arrival and meals, and see recorded check-ins. |
+| Organizer or admin | `/staff/stations` | Set up the arrival station and a separate station for each meal. |
+| Organizer or admin | `/staff/scan` | Pick a station and scan each hacker's badge. Repeat scans show the original check-in. |
+| Hacker | `/mentor-request` | Request help, follow the status, and rate a resolved request. |
+| Mentor | `/mentor` | Set up a profile, go available, and claim and resolve requests. |
+| Organizer or admin | `/mentor/summary` | Review the open queue and mentor workload. |
 
-## Learn More
+See the [station guide](docs/stations.md), [announcement attendance guide](docs/announcements.md),
+and [QR pass details](docs/user-qr.md).
 
-To learn more, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+Run `npm run typecheck`, `npm test`, and `npm run build` before deploying.
