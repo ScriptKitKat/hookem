@@ -1,13 +1,62 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useState } from 'react'
-import { login, loginWithGoogle, signup, type AuthState } from './actions'
+import { useActionState, useEffect, useState } from 'react'
+import { login, loginWithGoogle, resendVerification, signup, type AuthState } from './actions'
 
 const initialState: AuthState = {}
 
 const inputClass =
   'w-full rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#BF5700]'
+
+function VerificationPrompt({ email, next, initial, onBack }: {
+  email: string
+  next?: string
+  initial: AuthState
+  onBack: (mode: 'login' | 'signup') => void
+}) {
+  const [result, resend, pending] = useActionState(resendVerification, initial)
+  const [now, setNow] = useState(Date.now)
+  const remaining = Math.max(0, Math.ceil(((result.retryAt ?? 0) - now) / 1000))
+  useEffect(() => {
+    if (!result.retryAt || result.retryAt <= Date.now()) {
+      setNow(Date.now())
+      return
+    }
+    const deadline = result.retryAt
+    setNow(Date.now())
+    const timer = setInterval(() => {
+      setNow(Date.now())
+      if (Date.now() >= deadline) clearInterval(timer)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [result.retryAt])
+
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-semibold tracking-tight">Check your email</h1>
+      <p className="break-words">Look for a verification link at <strong>{email}</strong>.</p>
+      <p className="text-sm text-muted-foreground">
+        The email might land in your spam or junk folder.
+      </p>
+      <p role={result.error ? 'alert' : 'status'} className="text-sm">
+        {result.error ?? (result !== initial ? 'Resend requested. Check your inbox for the latest link.' : result.message)}
+      </p>
+      <form action={resend}>
+        <input type="hidden" name="email" value={email} />
+        {next && <input type="hidden" name="next" value={next} />}
+        <button type="submit" disabled={pending || remaining > 0}
+          className="w-full rounded-md bg-[#BF5700] px-4 py-2.5 font-medium text-white disabled:opacity-60">
+          {pending ? 'Sending…' : remaining ? `Resend verification email (${remaining}s)` : 'Resend verification email'}
+        </button>
+      </form>
+      <div className="flex justify-between text-sm underline underline-offset-4">
+        <button type="button" onClick={() => onBack('signup')}>Change email</button>
+        <button type="button" onClick={() => onBack('login')}>Sign in</button>
+      </div>
+    </div>
+  )
+}
 
 export function LoginForm({
   children,
@@ -20,6 +69,7 @@ export function LoginForm({
   notice?: string
   next?: string
 }) {
+  const [email, setEmail] = useState('')
   const [mode, setMode] = useState<'login' | 'signup'>(
     signupEnabled && next === '/apply' ? 'signup' : 'login',
   )
@@ -29,7 +79,18 @@ export function LoginForm({
   const isSignup = signupEnabled && mode === 'signup'
   const state = isSignup ? signupState : loginState
   const pending = isSignup ? signupPending : loginPending
-  const message = state.error ?? state.message ?? notice
+  const [dismissed, setDismissed] = useState<AuthState>()
+  if (state.verificationEmail && state !== dismissed) {
+    return (
+      <VerificationPrompt email={state.verificationEmail} next={next} initial={state}
+        onBack={(target) => {
+          setDismissed(state)
+          setMode(target)
+        }}
+      />
+    )
+  }
+  const message = state.verificationEmail ? undefined : state.error ?? state.message ?? notice
   const isError = Boolean(state.error ?? (!state.message && notice))
 
   return (
@@ -73,6 +134,8 @@ export function LoginForm({
             name="email"
             type="email"
             autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             required
             className={inputClass}
           />

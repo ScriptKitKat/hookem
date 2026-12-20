@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { loginDestination } from '@/lib/auth-navigation'
 
-export type AuthState = { error?: string; message?: string }
+export type AuthState = { error?: string; message?: string; verificationEmail?: string; retryAt?: number }
 
 export async function loginWithGoogle(formData: FormData) {
   const next = loginDestination(formData.get('next'))
@@ -40,11 +40,42 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
+  if (error?.code === 'email_not_confirmed' && process.env.SIGNUP_ENABLED !== 'false') {
+    return { verificationEmail: email, message: 'Verify your email before signing in.' }
+  }
   if (error) {
     return { error: 'That email and password don’t match. Check them and try again.' }
   }
 
   redirect(loginDestination(formData.get('next')))
+}
+
+async function verificationPrompt(email: string, next: FormDataEntryValue | null, limited = false): Promise<AuthState> {
+  const destination = loginDestination(next)
+  const store = await cookies()
+  store.set('hookem-signup-next', destination, {
+    httpOnly: true, sameSite: 'lax', path: '/auth/confirm', maxAge: 60 * 60,
+  })
+  return {
+    verificationEmail: email,
+    retryAt: Date.now() + 60_000,
+    ...(limited
+      ? { error: 'Too many requests. Check your previous email or try again later.' }
+      : { message: 'Use the link in your latest verification email to confirm your account.' }),
+  }
+}
+
+export async function resendVerification(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get('email') ?? '').trim()
+  if (!email || process.env.SIGNUP_ENABLED === 'false') {
+    return { error: 'Verification is unavailable. Please try again later.' }
+  }
+  const supabase = await createClient()
+  const { error } = await supabase.auth.resend({ type: 'signup', email })
+  if (error && error.status !== 429) {
+    return { error: 'We couldn’t resend the email. Please try again later.' }
+  }
+  return verificationPrompt(email, formData.get('next'), Boolean(error))
 }
 
 export async function signup(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -71,20 +102,21 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({ email, password })
 
+  if (error?.status === 429) return verificationPrompt(email, formData.get('next'), true)
+  if (error?.code === 'user_already_exists' || error?.code === 'email_exists') {
+    return { error: 'An account already exists with this email. Sign in or reset your password.' }
+  }
   if (error) {
     return { error: 'We couldn’t create that account. Check your details and try again.' }
   }
 
   const destination = loginDestination(formData.get('next'))
   if (data.session) redirect(destination)
-  if (destination !== '/') {
-    const cookieStore = await cookies()
-    cookieStore.set('hookem-signup-next', destination, {
-      httpOnly: true, sameSite: 'lax', path: '/auth/confirm', maxAge: 60 * 60,
-    })
+  // A repeat signup may return a masked user instead of a duplicate error.
+  if (data.user?.identities?.length === 0) {
+    return { message: 'You may already have an account with this email. Try signing in or resetting your password.' }
   }
-
-  return { message: 'Check your email for a link to confirm your account, then sign in.' }
+  return verificationPrompt(email, destination)
 }
 
 export async function signOut() {
