@@ -1,21 +1,9 @@
-// Replace each temporary label when the sponsor is ready to announce.
-// Add an optional `href` to make the name a link to the sponsor's website.
-const sponsors: { id: string; name: string; href?: string }[] = [
-  {
-    id: 'sponsor-1',
-    // name: 'Sponsor name 1',
-    name: 'Coming soon',
-  },
-  {
-    id: 'sponsor-2',
-    // name: 'Sponsor name 2',
-    name: 'Coming soon',
-  },
-  {
-    id: 'sponsor-3',
-    // name: 'Sponsor name 3',
-    name: 'Coming soon',
-  },
+import Image from 'next/image'
+import { ArrowUpRight } from 'lucide-react'
+
+const sponsors = [
+  { name: 'Citadel', logo: '/sponsors/citadel.png', width: 52, height: 26, href: 'https://www.citadel.com/' },
+  { name: 'AT&T', logo: '/sponsors/att.svg', width: 40, height: 40, href: 'https://www.att.com/' },
 ]
 
 export function Sponsors() {
@@ -26,21 +14,23 @@ export function Sponsors() {
           Made possible by our <span className="font-serif italic text-primary">sponsors</span>.
         </h2>
 
-        <ul className="grid gap-10 sm:grid-cols-3 md:gap-12">
-          {sponsors.map((sponsor) => (
-            <li key={sponsor.id} className="flex flex-col gap-3 border-t border-border pt-6">
-              <h3 className="font-serif text-2xl italic">
-                {sponsor.href ? (
-                  <a href={sponsor.href} className="transition-colors hover:text-primary">
-                    {sponsor.name}
-                  </a>
-                ) : (
-                  sponsor.name
-                )}
-              </h3>
+        <ul className="grid gap-6 sm:grid-cols-2 md:gap-12">
+          {sponsors.map(({ name, href, logo, width, height }) => (
+            <li key={href} className="border-t border-border">
+              <a
+                href={href}
+                className="group flex items-center justify-between gap-4 py-6 text-3xl font-medium tracking-tight transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:text-4xl"
+              >
+                <span className="flex min-h-10 items-center gap-4">
+                  <Image src={logo} alt="" width={width} height={height} unoptimized />
+                  {name}
+                </span>
+                <ArrowUpRight aria-hidden="true" className="size-6 text-muted-foreground transition-colors group-hover:text-primary" />
+              </a>
             </li>
           ))}
         </ul>
+        <p className="-mt-8 text-center font-serif text-2xl italic text-muted-foreground">More to come</p>
 
         <p className="text-sm text-muted-foreground">
           Interested in sponsoring?{' '}
