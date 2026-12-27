@@ -112,6 +112,7 @@ test('PostgreSQL enforces station roles, duplicate scans and attendee privacy', 
   const other = '00000000-0000-4000-8000-000000000003'
   await db.exec(`
     create role anon; create role authenticated;
+    create role service_role bypassrls;
     create schema auth;
     create table auth.users(id uuid primary key, email text, raw_app_meta_data jsonb default '{}', raw_user_meta_data jsonb default '{}');
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;

@@ -38,12 +38,17 @@ test('applications, résumés, and private announcements on the installed hackat
   await assert.rejects(db.query('select save_event_application($1, $2, $3, $4, $5)', [owner, '{}', true, null, null]), { code: '42501' })
 
   await db.exec('reset role; set role service_role')
-  const save = async (submit, resume = null, bytes = null) => (await db.query(
-    'select save_event_application($1, $2, $3, $4, $5) as value', [owner, '{"firstName":"Ada"}', submit, resume, bytes],
+  const original = { firstName: 'Ada', email: 'ada@example.edu' }
+  const save = async (submit, resume = null, bytes = null, responses = original) => (await db.query(
+    'select save_event_application($1, $2, $3, $4, $5) as value', [owner, JSON.stringify(responses), submit, resume, bytes],
   )).rows[0].value
   const pdf = Buffer.from('%PDF-1.7')
   const draft = await save(false, JSON.stringify({ name: 'resume.pdf' }), pdf.toString('base64'))
-  const submitted = await save(true)
+  assert.deepEqual(draft.responses, original)
+  const updated = { ...original, personalEmail: 'ada@example.com' }
+  const submitted = await save(true, null, null, updated)
+  assert.deepEqual(submitted.responses, updated)
+  await assert.rejects(save(true), { code: 'P0001' })
   assert.equal(submitted.id, draft.id)
   assert.equal(submitted.resume.name, 'resume.pdf')
   const [{ data }] = (await db.query('select data from event_application_resumes where application_id = $1', [draft.id])).rows

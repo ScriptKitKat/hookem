@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { sendSubmissionConfirmation } from '@/lib/server/application-email'
 import { readResponses, resumeByteLimit, validateResponses, validateResume } from '@/lib/hackathon-application'
 import {
   RequestError, applicationColumns, applicationDatabase, applicationUser, boundedBody, ownApplication, resumeResponse,
@@ -56,6 +57,10 @@ export async function POST(request: NextRequest) {
     })
     if (error?.code === 'P0001') throw new RequestError('This application is already submitted. Reload to view your receipt.', 409)
     if (error) throw new Error(error.code)
-    return json({ application: ownApplication(data) })
+    const application = ownApplication(data)
+    if (action === 'submit' && application.status === 'submitted') {
+      await sendSubmissionConfirmation(data.id, data.responses)
+    }
+    return json({ application })
   } catch (error) { return failure(error) }
 }
