@@ -104,3 +104,16 @@ can open the dev server's Network URL for manual pass-code entry over HTTP.
 2. Enable Google in Supabase and save the client ID and secret there. Keep the secret out of the frontend and repository.
 3. In Supabase Authentication → URL Configuration, add `http://localhost:3000/auth/callback` and the equivalent HTTPS URL on your deployed domain to Redirect URLs.
 4. With `SIGNUP_ENABLED=true`, open Apply now in a private window, continue with Google and verify you return to /apply. The app hides Google when signup is closed because first-time Google sign-in creates an account. Disable new signups in Supabase too for invite-only access.
+
+### Hacker application confirmations
+
+Set server-only `RESEND_API_KEY` and `APPLICATION_EMAIL_FROM` (a verified Resend
+sender) in the deployment environment and redeploy. Without both settings,
+submissions still succeed and the server logs a warning. Delivery failures are
+logged without addresses. There is no automatic retry or historical mailing.
+
+The existing Supabase JSONB column stores the university address in
+`responses.email` and the optional address in `responses.personalEmail`.
+No migration or backfill is required. For consented sponsor packets use only
+the university address. Confirmations prefer the personal address and fall
+back to the university address. Drafts and internal decisions never send mail.

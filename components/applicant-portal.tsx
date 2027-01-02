@@ -11,7 +11,12 @@ import { apiApplicationRepository } from '@/lib/api-application-repository'
 const fields = [
   { key: 'firstName', type: 'text', autoComplete: 'given-name' },
   { key: 'lastName', type: 'text', autoComplete: 'family-name' },
-  { key: 'email', type: 'email', autoComplete: 'email' },
+  { key: 'email', type: 'email', autoComplete: 'section-school email',
+    placeholder: 'you@school.ac.uk',
+    help: 'Use a .edu, .ca, .ac.* or .edu.* address. We use it to verify student status and, with your permission, include it in sponsor recruiting packets.' },
+  { key: 'personalEmail', type: 'email', autoComplete: 'section-personal email',
+    placeholder: 'you@gmail.com',
+    help: 'We’ll send application updates and event logistics here because university servers often block our emails or mark them as spam. Leave blank to use your school email.' },
   { key: 'phone', type: 'tel', autoComplete: 'tel' },
   { key: 'age', type: 'text', autoComplete: 'off' },
   { key: 'major', type: 'text', autoComplete: 'off' },
@@ -209,11 +214,15 @@ export function ApplicantPortal({ repository = apiApplicationRepository }: { rep
           <div className="grid gap-5 sm:grid-cols-2">
             {fields.map(field => (
               <div key={field.key}>
-                <label htmlFor={field.key} className="mb-2 block text-sm">{applicationLabels[field.key]}</label>
+                <label htmlFor={field.key} className="mb-2 block text-sm">{applicationLabels[field.key]}{field.key === 'personalEmail' && ' (optional)'}</label>
                 <input id={field.key} name={field.key} type={field.type} autoComplete={field.autoComplete}
-                  required value={r[field.key]} maxLength={field.key === 'age' ? 3 : 200}
+                  required={field.key !== 'personalEmail'} value={r[field.key]}
+                  maxLength={field.type === 'email' ? 254 : field.key === 'age' ? 3 : 200}
+                  placeholder={'placeholder' in field ? field.placeholder : undefined}
+                  aria-describedby={'help' in field ? field.key + '-help' : undefined}
                   inputMode={field.key === 'age' ? 'numeric' : undefined}
                   onChange={event => updateResponse(field.key, event.target.value)} />
+                {'help' in field && <p id={field.key + '-help'} className="mt-2 text-sm text-muted-foreground">{field.help}</p>}
               </div>
             ))}
             <div className="sm:col-span-2">

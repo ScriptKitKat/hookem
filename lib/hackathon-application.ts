@@ -7,7 +7,8 @@ export const yesNoOptions = ['Yes', 'No'] as const
 export const applicationLabels = {
   firstName: 'First Name',
   lastName: 'Last Name',
-  email: '.edu email',
+  email: 'University / School Email',
+  personalEmail: 'Personal Email',
   phone: 'Phone number',
   age: 'Age',
   major: 'Major / Field of Study',
@@ -28,7 +29,7 @@ export const applicationLabels = {
 }
 
 const emptyResponses = {
-  firstName: '', lastName: '', email: '', phone: '', age: '', major: '', school: '', schoolOther: '',
+  firstName: '', lastName: '', email: '', personalEmail: '', phone: '', age: '', major: '', school: '', schoolOther: '',
   experience: '', hackathons: '', github: '', linkedin: '', aiAnswer: '', hotTake: '',
   conduct: false, sponsorSharing: false, mlhTerms: false, liability: false,
   mlhEmails: '', likeness: '', accessibility: '',
@@ -50,7 +51,7 @@ export type ApplicationRepository = {
 }
 
 export const resumeByteLimit = 4 * 1024 * 1024
-const fieldLimits: Record<string, number> = { aiAnswer: 4000, hotTake: 500, github: 500, linkedin: 500, age: 3 }
+const fieldLimits: Record<string, number> = { email: 254, personalEmail: 254, aiAnswer: 4000, hotTake: 500, github: 500, linkedin: 500, age: 3 }
 const choices: Partial<Record<keyof Responses, readonly string[]>> = {
   experience: experienceOptions, hackathons: hackathonOptions,
   mlhEmails: yesNoOptions, likeness: yesNoOptions, accessibility: yesNoOptions,
@@ -58,7 +59,8 @@ const choices: Partial<Record<keyof Responses, readonly string[]>> = {
 
 export function readResponses(value: unknown): Responses | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
-  const input = value as Record<string, unknown>
+  // Drafts saved before personal email was introduced have no such key.
+  const input: Record<string, unknown> = { personalEmail: '', ...value }
   for (const [key, defaultValue] of Object.entries(emptyResponses)) {
     const field = input[key]
     if (typeof defaultValue === 'boolean') {
@@ -92,11 +94,23 @@ function profileUrl(value: string, domain: string) {
   } catch { return false }
 }
 
+export function validEmail(address: string) {
+  const [local, domain, extra] = address.split('@')
+  if (extra !== undefined || !local || !domain || local.length > 64 || address.length > 254) return false
+  if (!local.split('.').every(part => /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+$/i.test(part))) return false
+  return /\.[a-z]{2,63}$/i.test(domain) &&
+    domain.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))
+}
+
 export function validateResponses(r: Responses): string | null {
   if (![r.firstName, r.lastName, r.phone, r.major, schoolName(r), r.aiAnswer, r.hotTake].every(value => value.trim())) {
     return 'Complete the required personal information and written answers.'
   }
-  if (!/^[^\s@]+@(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+edu$/i.test(r.email.trim())) return 'Enter a valid .edu email address.'
+  const email = r.email.trim()
+  if (!validEmail(email) || !/\.(?:edu|ca|(?:ac|edu)\.[a-z]{2,63})$/i.test(email.split('@')[1])) {
+    return 'Enter a valid university email ending in .edu, .ca, .ac.* or .edu.* (for example, name@school.ac.uk).'
+  }
+  if (r.personalEmail?.trim() && !validEmail(r.personalEmail.trim())) return 'Enter a valid personal email address or leave it blank.'
   if (!/^\d{1,3}$/.test(r.age) || Number(r.age) < 1 || Number(r.age) > 120) return 'Enter your age in years.'
   if (!r.experience || !r.hackathons) return 'Choose your experience level and number of hackathons.'
   if (r.github && !profileUrl(r.github, 'github.com')) return 'Enter a GitHub profile URL beginning with https://github.com/.'
