@@ -22,7 +22,7 @@ export async function updateSession(request: NextRequest) {
 
   // Keep marketing accessible; fail closed for protected routes.
   if (!url || !key) {
-    if (pathname === '/' || pathname === '/2027') {
+    if (pathname === '/' || pathname === '/2027' || pathname.startsWith('/2027/')) {
       return NextResponse.next()
     }
     return new NextResponse(

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hook 'Em Hacks 2027</title>
+<meta name="claude:search" content="Website for Hook 'Em Hacks, UT Austin's AI hackathon. One tall neon night-city illustration to scroll through: a tower with an about pop-up, red lanterns that light up with track details, a staircase schedule, an FAQ board, sponsor drones and a team crowd. Hackathon landing page, event site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="UT Austin's AI hackathon. February 27–28, 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@500;600&display=swap">
+<style>
+/* ---- tokens: colour, one spacing scale, five text roles, three font roles ---- */
+:root{--pink:#ff4fb4;--cyan:#4fe3ff;--ink:#f7f3ff;--night:#080a14;--glass:#0e0d20;--warm:#ffb24d;
+--f-display:"Bebas Neue",Impact,"Arial Narrow",sans-serif;--f-body:"IBM Plex Sans","Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+--track:.03em;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+--bw:2px;--cut:14px;
+--t-title:clamp(40px,11vw,120px);--t-head:clamp(24px,1.5rem + .5vw,32px);--t-label:clamp(20px,1.25rem + .25vw,24px);--t-body:clamp(16px,1rem + .25vw,20px);--t-small:clamp(14px,.85rem + .15vw,16px)}
+
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:var(--s3)}
+body{margin:0;background:var(--night);color:var(--ink);font:500 var(--t-body)/1.4 var(--f-body);color-scheme:dark;overflow-x:clip}
+h1,h2,h3,.d{font-family:var(--f-display);font-weight:400;letter-spacing:var(--track);line-height:1.1;margin:0;text-wrap:balance}p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}[tabindex="-1"]:focus{outline:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---- one sign: two cut corners, one border width, one glow. The accent is --c.
+   The border is a layer in --c behind an inset fill layer, both cut at 45 degrees, so the
+   border follows the cut. Clipping lives on the pseudo-elements only, so focus outlines on the
+   element itself are never clipped. The glow is a drop-shadow on the element, so it follows the cut. ---- */
+.cut{--k:var(--cut);--ki:calc(var(--k) - var(--bw)*.586);--glow:drop-shadow(0 0 var(--glow-r,10px) color-mix(in srgb,var(--c,var(--cyan)) 55%,transparent));filter:var(--glow)}
+.cut::before,.cut::after{content:"";position:absolute;z-index:-1;pointer-events:none;transition:background .2s}
+.cut::before{inset:0;background:var(--c,var(--cyan));clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))}
+.cut::after{inset:var(--bw);background:var(--fill,var(--glass));clip-path:polygon(var(--ki) 0,100% 0,100% calc(100% - var(--ki)),calc(100% - var(--ki)) 100%,0 100%,0 var(--ki))}
+
+/* ---- interactive things share hover, press and focus. Static things get none. ---- */
+.ix{cursor:pointer;min-height:24px;transition:scale .12s}
+.ix:hover{--fill:color-mix(in srgb,var(--c,var(--cyan)) 24%,var(--glass))}
+.ix:active{scale:.97}
+@media(pointer:coarse){.ix{min-height:44px}}
+
+/* ---- buttons: primary is the only solid pink, secondary is dark with a cyan border ---- */
+ .btn{--c:var(--pink);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:44px;padding:0 var(--s4);font:500 var(--t-label)/1.1 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--c);background:none;border:0;text-shadow:0 0 var(--glow-r,10px) color-mix(in srgb,var(--c) 70%,transparent),0 1px 6px rgb(8 10 20/.9),0 0 14px rgb(8 10 20/.7);text-decoration:none;text-align:center;cursor:pointer;transition:scale .12s,gap .2s,background .2s,color .2s}
+ .btn::before{content:"[" / ""}.btn::after{content:"]" / ""}
+ .btn:hover,.btn:focus-visible{gap:1em;color:var(--ink)}.btn:active{scale:.97}
+ .btn.b2{--c:var(--cyan)}
+
+
+.btn.skip{position:fixed;z-index:50;top:calc(var(--s3) + 44px + var(--s2));left:var(--s4);translate:0 -400%}.btn.skip:focus{translate:none}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<a class="btn b2 skip" href="#schedule">Skip to schedule</a>
+
+<style>
+#menu{position:fixed;z-index:30;top:var(--s3);left:var(--s4)}
+#menu summary{position:relative;list-style:none;display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:0 var(--s3);color:#fff;cursor:pointer;transition:scale .12s}#menu summary::-webkit-details-marker{display:none}#menu summary:active{scale:.97}
+#menu summary img{display:block;filter:brightness(0) invert(1) drop-shadow(0 0 6px rgba(8,10,20,.85));transition:filter .2s}
+#menu summary .chev{filter:drop-shadow(0 0 6px rgba(8,10,20,.85))}
+#menu summary:hover img{filter:brightness(0) invert(1) drop-shadow(0 0 6px rgba(8,10,20,.85)) drop-shadow(0 0 8px var(--cyan))}
+#menu .chev{width:9px;height:9px;border:solid;border-width:0 var(--bw) var(--bw) 0;rotate:45deg;translate:0 -3px}#menu[open] .chev{rotate:225deg;translate:0 2px}
+#menu .panel{--c:var(--cyan);position:relative;display:grid;margin-top:var(--s2);padding:var(--s3)}
+#menu .panel a{--fill:transparent;display:flex;align-items:center;min-height:44px;padding:0 var(--s4);font:400 var(--t-label)/1.1 var(--f-display);letter-spacing:var(--track);text-decoration:none;background:var(--fill)}
+#menu .panel a:hover{--fill:color-mix(in srgb,var(--cyan) 24%,var(--glass))}
+</style>
+<details id="menu"><summary class="ix"><img src="/2027/img/logo-mark.svg" alt="" width="48" height="32"><span class="sr">Menu</span><span class="chev" aria-hidden="true"></span></summary><div class="panel cut">
+<a class="ix" href="#top" data-go="top">Home</a><a class="ix" href="#about" data-go="about">About</a><a class="ix" href="#tracks" data-go="tracks">Tracks</a><a class="ix" href="#schedule" data-go="schedule">Schedule</a><a class="ix" href="#faq" data-go="faq">FAQ</a><a class="ix" href="#sponsors" data-go="sponsors">Sponsors</a><a class="ix" href="#team" data-go="team">Team</a><a class="ix" data-apply href="https://www.hookemhacks.com/apply">Apply now</a><a class="ix" data-mail href="mailto:team@hookemhacks.com">team@hookemhacks.com</a></div></details>
+
+
+
+<style>
+/* ---- wide screens: the whole illustration, 1440 x 5500 design units, u = one unit ---- */
+/* --pad is an empty strip of sky between the constellation and the tower, so the tower and its About sign start below the first screen. The picture is cut at L.cut; the top part, the title and the crane stay put and everything below moves down by --pad. */
+#scene{--pad:420;container-type:inline-size;position:relative;width:100%;aspect-ratio:1440/5920;overflow:hidden;background:#080b15}@media(max-width:599px){#scene{--pad:340;aspect-ratio:760/7410;background:#070a14}}
+#in{--u:calc(100cqw/1440);--cut:clamp(10px,calc(var(--u)*18),18px);
+--t-title:max(40px,calc(var(--u)*150));--t-head:max(24px,calc(var(--u)*36));--t-label:max(16px,calc(var(--u)*32));--t-body:max(14px,calc(var(--u)*18));--t-small:max(14px,calc(var(--u)*16));
+position:absolute;inset:calc(var(--u)*var(--pad)) 0 0;font-size:var(--t-body)}
+#in.ph{--u:calc(100cqw/760);--t-title:max(40px,calc(var(--u)*120));--t-head:max(24px,calc(var(--u)*50));--t-label:max(16px,calc(var(--u)*42));--t-body:max(14px,calc(var(--u)*27));--t-small:max(14px,calc(var(--u)*22))}
+#in>.bg{position:absolute;left:0;width:100%;display:block;opacity:0;transition:opacity .6s}#in>.gap{position:absolute;left:0;width:100%;pointer-events:none}#in>.bg.ld{opacity:1}#in>.bg.err{display:none}
+.err{visibility:hidden}
+.p{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h))}
+img.p{pointer-events:none}
+.hero{height:auto;text-align:center}.hero .row{display:flex;justify-content:center}#city{position:absolute;inset:0;width:100%;height:100%}.bill{background:#0b1a2b}
+ .hero h1{font-size:var(--t-title);line-height:1;text-shadow:0 0 calc(var(--u)*30) #ff4fb499}
+ .hero h1 .w{display:inline-block;white-space:nowrap}.hero h1 .ch{position:relative;display:inline-block;transition:color .3s}
+ .hero h1 .ch.rev{animation:unblur .55s ease-out}@keyframes unblur{from{color:transparent;text-shadow:0 0 .14em #fff;opacity:.4}}
+ .hero h1 .ch.scr{color:transparent;text-shadow:none}.hero h1 .ch.scr::after{content:attr(data-g);position:absolute;inset:0;text-align:center;color:var(--cyan);text-shadow:0 0 .25em var(--cyan)}
+.hero p{font:500 var(--t-label)/1.2 var(--f-mono);margin:calc(var(--u)*20) 0 calc(var(--u)*26)}.ph .hero p{font-size:var(--t-body)}
+.hero .btn{--glow-r:max(14px,calc(var(--u)*24));font-size:var(--t-head);min-height:max(52px,calc(var(--u)*96));padding:0 max(var(--s6),calc(var(--u)*64))}.ph .hero .btn{min-height:max(52px,calc(var(--u)*104))}
+.float{animation:f 7s ease-in-out infinite alternate}@keyframes f{to{transform:translateY(calc(var(--u)*-14))}}
+.lit{opacity:0;transition:opacity .35s}.on.lit,.on .lit{opacity:1}
+
+/* tower sign */
+#blade{--c:var(--warm);display:grid;place-items:center;color:#ffe2b8}
+#blade:hover,#blade.on{--fill:color-mix(in srgb,var(--warm) 30%,var(--glass))}#blade span{writing-mode:vertical-rl;text-orientation:upright;font-size:var(--t-label);letter-spacing:0;text-shadow:0 0 12px #ff9a3d}
+
+/* lanterns */
+.lan{display:grid;place-items:center;border-radius:50%;text-align:center}.lan span{font-size:max(14px,calc(var(--u)*var(--f)));color:#fff;text-shadow:0 1px 3px #4a0008,0 0 10px #4a0008;transition:color .3s,text-shadow .3s;padding:0 8%}.lan.on span{color:#3d0503;text-shadow:none}
+
+/* pop-ups */
+.pop{--c:var(--cyan);position:absolute;z-index:20;max-width:calc(100cqw - 2*var(--s3));left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:max(300px,calc(var(--u)*var(--w)));padding:var(--s5);opacity:0;visibility:hidden;transform:translateY(var(--s2));transition:opacity .2s,transform .2s,visibility .2s}
+.pop.on{opacity:1;visibility:visible;transform:none}
+.pop h2,.pop h3{font-size:var(--t-head);margin-bottom:var(--s2)}.pop p{font-size:var(--t-body)}
+.pop dl{margin:var(--s4) 0 0;display:grid;gap:var(--s3)}.pop dt{font:400 var(--t-label)/1.2 var(--f-display);letter-spacing:var(--track);color:var(--warm)}.pop dd{margin:0;font-size:var(--t-body)}
+
+/* schedule: painted signs, static */
+.sched{margin:0;padding:0;list-style:none}
+.slot{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;line-height:1.1;padding:0 var(--s1)}
+.slot b{font:400 var(--t-label)/1.1 var(--f-display);letter-spacing:var(--track);text-wrap:balance}.slot span{font:500 var(--t-small)/1.2 var(--f-mono);color:#d7ceff}
+.note{font-family:var(--f-mono);font-weight:500;display:flex;align-items:center;justify-content:center;text-align:center;font-size:var(--t-small);line-height:1.2;white-space:nowrap;color:#ffc2e5}
+
+/* FAQ board */
+.qs{display:flex;flex-direction:column;justify-content:space-around}
+.qs button{--fill:transparent;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s1) var(--s2);text-align:left;font:600 var(--t-body)/1.15 var(--f-body);background:var(--fill);border-bottom:var(--bw) solid color-mix(in srgb,var(--ink) 28%,transparent)}
+.qs button::after{content:"+";flex:none;color:var(--cyan)}
+@container (min-width:600px) and (max-width:719px){.qs button::after{display:none}}
+
+/* sponsors */
+.sp{display:grid;place-items:center;text-align:center;text-decoration:none;font:400 var(--t-label)/1.1 var(--f-display);letter-spacing:var(--track);text-wrap:balance;padding:0 var(--s2)}.sp img{max-width:82%;max-height:72%;object-fit:contain}
+.sp.e{font-family:var(--f-body);font-weight:600;letter-spacing:0;font-size:var(--t-body);color:color-mix(in srgb,var(--ink) 80%,transparent)}.sp.e:hover{color:var(--ink)}
+.ring{--fill:transparent;border-radius:50%;background:var(--fill)}
+.board{--c:var(--cyan);--fill:color-mix(in srgb,var(--glass) 90%,transparent)}.board.c2{--c:var(--pink)}
+
+/* team */
+.face{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*84);height:calc(var(--u)*100);transform:translate(-50%,-62%);transform-origin:50% 100%;transition:scale .2s}.face:hover,.face:focus-visible{scale:1.18;z-index:5}.face.ix:active{scale:1.08}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;pointer-events:none}.face i{position:absolute;inset:14% 7% 0;border-radius:50%;background:color-mix(in srgb,var(--glass) 90%,var(--ink));border:var(--bw) dashed color-mix(in srgb,var(--ink) 80%,transparent);display:grid;place-items:center;font:400 var(--t-label)/1 var(--f-display);font-style:normal}
+.face em{--c:var(--pink);position:absolute;bottom:102%;left:50%;translate:-50% 0;padding:var(--s2) var(--s3);font:normal 500 var(--t-small)/1.15 var(--f-mono);white-space:nowrap;text-align:center;opacity:0;transition:opacity .15s;pointer-events:none}.face em b{display:block;font:400 var(--t-label)/1.15 var(--f-display);letter-spacing:var(--track)}.face:focus em,.face:hover em,.face:focus-visible em{opacity:1}
+</style>
+<main id="top">
+<div id="scene"><div id="in">
+<div class="p hero" id="hero" style="--x:450;--y:318;--w:960;--h:0"><h1>Hook 'Em Hacks</h1><p data-when>Feb 27–28, 2027 at UT Austin</p><div class="row"><a class="btn" data-apply href="https://www.hookemhacks.com/apply">Apply now</a></div></div>
+</div></div>
+
+</main>
+
+<style>
+#more{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s6);justify-content:center;align-items:center;padding:var(--s5);font:400 var(--t-label)/1.2 var(--f-display);letter-spacing:var(--track)}#more:empty{display:none}#more img{height:40px}
+dialog{--c:var(--cyan);width:min(560px,calc(100vw - 2*var(--s4)));padding:var(--s6);border:0;background:transparent;color:var(--ink)}dialog::backdrop{background:#05060ccc}dialog h2{font-size:var(--t-head);margin-bottom:var(--s4)}dialog p{font-size:var(--t-body);margin-bottom:var(--s5)}
+</style>
+<div id="more"></div>
+<dialog id="box" class="cut" aria-labelledby="bh"><h2 id="bh"></h2><p id="bp"></p><button class="btn b2" id="bx">Close</button></dialog>
+
+<script src="/2027/content.js"></script><script src="/2027/ascii.js"></script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], S=SITE, scene=$('#in');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const xy=(x,y,w,h)=>`--x:${x};--y:${y};--w:${w};--h:${h}`, add=h=>scene.insertAdjacentHTML('beforeend',h);
+$$('[data-apply]').forEach(a=>a.href=S.applyUrl); $$('[data-when]').forEach(e=>e.textContent=`${S.dates} at ${S.place}`);
+$$('[data-mail]').forEach(a=>{a.href='mailto:'+S.email;a.textContent=S.email});
+const set=(g,on)=>{$$('.lit,.pop,button',g).forEach(e=>e.classList.toggle('on',on));$('button',g).setAttribute('aria-expanded',on)};
+const flip=g=>{const p=$('.pop',g),b=$('button',g);p.style.top=p.style.left='';const over=p.offsetLeft+p.offsetWidth+12-scene.offsetWidth;if(over>0)p.style.left=Math.max(12,p.offsetLeft-over)+'px';if(!g.matches('.track')){const low=p.getBoundingClientRect().bottom+20-innerHeight;if(low>0)p.style.top=(p.offsetTop-low)+'px';return}const k=p.getBoundingClientRect(),l=b.getBoundingClientRect();if(l.top-k.height-20>60)p.style.top=(b.offsetTop-p.offsetHeight-20)+'px'};
+const only=g=>{if(g)flip(g);groups.forEach(o=>{clearTimeout(o._t);set(o,o===g)})};
+/* One continuous picture in two shapes: the full scene, and a tall rearrangement for phones.
+   Every number is a position in that picture, in design units: x, y, width, height. */
+const WIDE={pre:'',w:1440,h:5500,tiles:20,cut:360,fade:[30,24],sky:'rgb(22,21,31),rgb(21,21,31) 25%,rgb(9,14,28) 50%,rgb(8,13,27) 75%,rgb(10,17,30)',pop:380,hero:[290,352,860],stars:[0,-520,1440,1670],boards:[[12,1854,166,187],[1304,2014,112,112]],crane:[1079,583,180,183],lit:[0,860,384,840],tower:[0,860,378,500],blade:[388,905,58,330],about:[470,905,520,0],note:[124,2876,386,30],faq:[48,4160,397,262],
+ go:{about:840,tracks:2010,schedule:2700,faq:4010,sponsors:4130,team:4900},
+ LAN:[[87,2216,378,320,34,85,2044,381,547,25,2039,497,552],[423,2480,309,233,32,422,2264,310,508,364,2260,424,512],[726,2372,258,209,28,726,2314,259,328,668,2308,372,334],[900,2567,306,239,32,899,2459,308,406,842,2456,421,409],[1164,2700,276,255,28,1163,2548,277,465,1106,2546,334,467]],
+ SLOT:[[114,3054,390,84],[914,3138,316,86],[46,3246,282,104],[1034,3282,394,92],[846,3412,272,118],[40,3532,300,84],[916,3712,332,96],[44,3826,256,102]],
+ RING:[[228,4590,300,236,125,4131,507,801],[492,4366,228,210,389,4082,435,599],[926,4582,260,276,821,4231,471,735]],
+ BOARD:[[30,4888,215,86],[268,4888,215,86],[890,4888,215,86],[30,5000,215,86],[268,5000,215,86],[890,5000,215,86]],
+ HEAD:[[78,5270],[212,5180],[348,5267],[478,5175],[622,5257],[772,5185],[905,5267],[1036,5177],[1180,5275],[1335,5270]]},
+PHONE={pre:'p-',w:760,h:7070,tiles:10,cut:590,fade:[60,40],sky:'rgb(13,17,29),rgb(14,17,30) 25%,rgb(12,16,28) 50%,rgb(10,15,28) 75%,rgb(9,15,29)',pop:640,hero:[20,455,720],stars:[0,-480,760,1730],boards:[[12,2304,166,187]],crane:[540,905,180,183],lit:[0,1310,384,840],tower:[0,1310,378,500],blade:[390,1355,64,350],about:[30,1735,700,0],note:[185,3462,390,36],faq:[56,4940,648,390],
+ go:{about:1290,tracks:2110,schedule:3340,faq:4800,sponsors:5360,team:6150},
+ LAN:[[36,2170,378,320,34,34,1998,381,547,-26,1993,497,552],[398,2408,324,245,36,397,2181,326,533,336,2177,445,538],[44,2604,335,272,34,44,2529,337,426,-31,2521,484,434],[377,2804,337,263,36,376,2685,339,447,313,2681,463,450],[40,2973,363,293,32,39,2799,367,535,-26,2796,497,537]],
+ SLOT:[[424,3690,320,92],[16,3815,320,92],[424,3915,320,92],[16,4095,320,92],[424,4250,320,92],[16,4400,320,92],[424,4580,320,92],[16,4690,320,92]],
+ RING:[[50,5699,231,182,-32,5340,395,625],[487,5690,222,199,392,5420,413,569],[233,5942,194,197,154,5673,353,551]],
+ BOARD:[[30,6175,220,86],[270,6175,220,86],[510,6175,220,86],[30,6275,220,86],[270,6275,220,86],[510,6275,220,86]],
+ HEAD:[[85,6549],[225,6583],[370,6544],[520,6583],[670,6549],[110,6832],[250,6818],[390,6834],[535,6818],[675,6832]]};
+const mq=matchMedia('(max-width:599px)'), hero=$('#hero'), heroBtn=$('.btn',hero);let L,groups=[];
+
+/* Picture tiles fade in over the ASCII city; anything that fails to load steps aside or falls back to text. */
+const settle=img=>img.classList.add(img.naturalWidth?'ld':'err');
+const fallback=img=>{
+ if(img.matches('.bg'))return img.classList.add('err');
+ const face=img.closest('.face'),text=img.dataset.fb;
+ if(face){if(text)img.replaceWith(Object.assign(document.createElement('i'),{textContent:text}));else face.remove();return}
+ if(text!==undefined)return img.replaceWith(text);
+ img.classList.add('err')};
+document.addEventListener('load',e=>{if(e.target.matches?.('.bg'))settle(e.target)},true);
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')fallback(e.target)},true);
+
+
+/* The title decodes out of ASCII noise, one letter at a time. Each letter keeps its real width so nothing reflows. */
+const title=$('h1',hero);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const text=title.textContent,RAMP='++++=*:+#+-',pick=()=>RAMP[Math.random()*RAMP.length|0];
+ title.setAttribute('aria-label',text);
+ title.innerHTML='<span aria-hidden="true">'+text.split(' ').map(w=>'<span class="w">'+[...w].map(c=>`<span class="ch scr" data-g="${esc(pick())}">${esc(c)}</span>`).join('')+'</span>').join(' ')+'</span>';
+ const chars=$$('.ch',title),lock=chars.map((_,i)=>i*70+500+Math.random()*300);
+ let t0=0,last=0,done=0;
+ const tick=now=>{t0=t0||now;const t=now-t0,flick=now-last>55;if(flick)last=now;
+  chars.forEach((c,i)=>{if(!c.classList.contains('scr'))return;if(t>=lock[i]){c.classList.remove('scr');c.classList.add('rev');done++}else if(flick)c.dataset.g=pick()});
+  if(done<chars.length)requestAnimationFrame(tick)};
+ (document.fonts?.ready||Promise.resolve()).then(()=>requestAnimationFrame(tick));
+}
+
+/* Empty sky between the constellation and the tower, sized so the About sign starts just below the first screen in any window shape. */
+const sc=$('#scene');let seenW=0,seenH=0;
+function fitPad(force){if(!force&&seenW===innerWidth&&Math.abs(seenH-innerHeight)<150)return;seenW=innerWidth;seenH=innerHeight;
+ const p=Math.round(Math.max(0,Math.min(L===PHONE?480:520,innerHeight*L.w/sc.clientWidth-L.blade[1]+24)));
+ sc.style.setProperty('--pad',p);sc.style.aspectRatio=L.w+'/'+(L.h+p)}
+function build(){L=mq.matches?PHONE:WIDE;fitPad(true);scene.className=mq.matches?'ph':'';
+const th=L.h/L.tiles,k=Math.floor(L.cut/th),pc=n=>((n-k*th)/th*100).toFixed(2)+'%',mask=g=>`-webkit-mask-image:${g};mask-image:${g}`;
+const lift=i=>`calc(${i*100/L.tiles}% - var(--u)*var(--pad))`,tile=(i,top,m='')=>`<img class="bg" style="top:${top};height:${100/L.tiles+.02}%;${m}" src="/2027/img/${L.pre}scene-${i+1}.webp" alt="">`;
+scene.innerHTML=Array.from({length:L.tiles},(_,i)=>i<k?tile(i,lift(i)):i>k?tile(i,i*100/L.tiles+'%'):
+ tile(i,lift(i),mask(`linear-gradient(#000 ${pc(L.cut-L.fade[0])},transparent ${pc(L.cut)})`))+tile(i,i*100/L.tiles+'%',mask(`linear-gradient(transparent ${pc(L.cut)},#000 ${pc(L.cut+L.fade[1])})`))).join('');
+scene.insertAdjacentHTML('afterbegin',`<div class="gap" aria-hidden="true" style="top:calc(var(--u)*(${L.cut-L.fade[0]} - var(--pad)));height:calc(var(--u)*(${L.fade[0]+L.fade[1]} + var(--pad)));background:linear-gradient(90deg,${L.sky})"></div>`);
+scene.insertAdjacentHTML('afterbegin','<canvas id="city" aria-hidden="true"></canvas>');ASCII.clear();ASCII.city($('#city'),mq.matches);
+add(`<canvas class="p" id="stars" aria-hidden="true" style="pointer-events:none;${xy(...L.stars)}"></canvas>`);ASCII.stars($('#stars'));
+L.boards.forEach(b=>add(`<canvas class="p bill" aria-hidden="true" style="${xy(...b)}"></canvas>`));$$('.bill').forEach(ASCII.wave);
+scene.append(hero);['x','y','w'].forEach((n,i)=>hero.style.setProperty('--'+n,i===1?`calc(${L.hero[1]} - var(--pad))`:L.hero[i]));
+Object.entries(L.go).forEach(([id,y])=>add(`<div class="p" id="d-${id}" style="${xy(0,y,1,1)}"></div>`));
+
+const points=(S.about?.points||[]).map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
+add(`<img class="p" src="/2027/img/crane.webp" alt="" style="${xy(...L.crane)};--y:calc(${L.crane[1]} - var(--pad))">
+<div id="tower"><img class="p lit" src="/2027/img/${L.pre}tower-lit.webp" alt="" style="${xy(...L.lit)}"><div class="p" data-hot style="${xy(...L.tower)}"></div><button class="p d cut ix" id="blade" data-hot aria-expanded="false" aria-controls="pop-about" style="${xy(...L.blade)}"><span>ABOUT US</span></button>
+<div class="pop cut" id="pop-about" style="${xy(...L.about)};--c:var(--warm)"><h2>${esc(S.about?.title)}</h2><p>${esc(S.about?.text)}</p>${points?`<dl>${points}</dl>`:''}</div></div>`);
+
+const tracks=(S.tracks||[]).slice(0,5);
+if(tracks.length)add('<h2 class="sr">Tracks</h2>');
+tracks.forEach((t,i)=>{const [x,y,w,h,f,...r]=L.LAN[i];
+ add(`<div class="track"><img class="p" src="/2027/img/${i===4?L.pre:''}lantern_${i+1}_unlit.webp" alt="" style="${xy(...r.slice(0,4))}"><img class="p lit" src="/2027/img/${i===4?L.pre:''}lantern_${i+1}_lit.webp" alt="" style="${xy(...r.slice(4))}"><button class="p lan d ix" data-hot aria-expanded="false" aria-controls="pop-track-${i}" style="${xy(x,y,w,h)};--f:${f}"><span>${esc(t.name)}</span></button>
+ <div class="pop cut" id="pop-track-${i}" style="${xy(Math.max(30,Math.min(L.w-L.pop-30,x+w/2-L.pop/2)),y+h+34,L.pop,0)};--c:#ff7a3d"><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p></div></div>`);});
+
+const schedule=(S.schedule||[]).slice(0,8);
+$('.skip').hidden=!schedule.length;
+if(schedule.length){
+ if(S.scheduleNote)add(`<p class="p note" style="${xy(...L.note)}">${esc(S.scheduleNote)}</p>`);
+ add(`<h2 class="p sr" id="schedule" tabindex="-1" style="${xy(0,L.go.schedule,1,1)}">Schedule</h2><ol class="sched" role="list">${schedule.map((e,i)=>`<li class="p slot" style="${xy(...L.SLOT[i])}"><b>${esc(e.what)}</b><span>${esc(e.time)}</span></li>`).join('')}</ol>`)}
+
+const faq=(S.faq||[]).slice(0,5);
+if(faq.length)add(`<h2 class="sr">FAQ</h2><div class="p qs" style="${xy(...L.faq)}">${faq.map((f,i)=>`<button class="ix" data-q="${i}" aria-haspopup="dialog">${esc(f.q)}</button>`).join('')}</div>`);
+
+/* Only real sponsors, plus exactly one "Your logo here" in the next free position. */
+const list=S.sponsors||[], slotAt=i=>i<list.length?list[i]:i===list.length?null:undefined;
+const sp=(s,cls,st='')=>{if(s===undefined)return '';if(!s)return `<button class="sp e ix ${cls}" data-sponsor style="${st}">Your logo here</button>`;const b=s.logo?`<img src="${esc(s.logo)}" alt="${esc(s.name)}" data-fb="${esc(s.name)}">`:esc(s.name);return s.url?`<a class="sp ix ${cls}" href="${esc(s.url)}" style="${st}">${b}</a>`:`<div class="sp ${cls}" style="${st}">${b}</div>`};
+add('<h2 class="sr">Sponsors</h2>');
+L.RING.forEach((r,i)=>add(`<div class="float" style="animation-delay:${-i*2.3}s"><img class="p" src="/2027/img/drone_${i+1}.webp" alt="" style="${xy(...r.slice(4))}">${sp(slotAt(i),'p ring',xy(...r.slice(0,4)))}</div>`));
+L.BOARD.forEach((b,i)=>add(sp(slotAt(i+3),`p board cut${i%2?' c2':''}`,xy(...b))));
+$('#more').innerHTML=list.slice(9).map(s=>s.logo?`<img src="${esc(s.logo)}" alt="${esc(s.name)}" data-fb="${esc(s.name)}">`:`<span>${esc(s.name)}</span>`).join('');
+
+/* A painted person with no name and no photo stays just a painted person. */
+const face=(t,i)=>{const at=L.HEAD[i],name=String(t?.name||'').trim(),role=String(t?.role||'').trim(),photo=t?.photo;if(!at||(!name&&!photo))return '';
+ const init=name.charAt(0).toUpperCase(),inner=photo?`<img src="${esc(photo)}" alt="" data-fb="${esc(init)}">`:`<i>${esc(init)}</i>`,style=`--x:${at[0]};--y:${at[1]}`;
+ return name?`<button class="face ix" style="${style}" aria-label="${esc(name+(role?', '+role:''))}">${inner}<em class="cut"><b>${esc(name)}</b>${esc(role)}</em></button>`:`<div class="face" style="${style}">${inner}</div>`};
+const crowd=(S.team||[]).slice(0,10).map(face).join('');
+if(crowd)add('<h2 class="sr">Team</h2>'+crowd);
+$$('.face em').forEach(em=>{const f=em.parentElement,fit=()=>{em.style.translate='';const r=em.getBoundingClientRect(),m=8,dx=r.left<m?m-r.left:r.right>innerWidth-m?innerWidth-m-r.right:0;if(dx)em.style.translate=`calc(-50% + ${dx}px) 0`};f.addEventListener('pointerenter',fit);f.addEventListener('focus',fit)});
+
+$$('.bg').forEach(i=>{if(i.complete)settle(i)});
+
+/* hover, focus or tap opens; leaving, Escape or tapping elsewhere closes */
+groups=[$('#tower'),...$$('.track')]; groups.forEach(g=>{$$('[data-hot],.pop',g).forEach(e=>{e.addEventListener('pointerenter',v=>{if(v.pointerType==='mouse'&&(e.matches('[data-hot]')||$('.pop',g).matches('.on')))only(g)});e.addEventListener('pointerleave',v=>{if(v.pointerType==='mouse')g._t=setTimeout(()=>set(g,false),180)})});
+ const b=$('button',g);b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))only(g)});b.addEventListener('blur',()=>set(g,false));$$('[data-hot]',g).forEach(e=>e.addEventListener('click',v=>{v.stopPropagation();only(g)}))});
+$$('[data-q]').forEach(b=>b.addEventListener('click',e=>{const f=faq[b.dataset.q];open(f.q,f.a,e.currentTarget)}));
+$$('[data-sponsor]').forEach(b=>b.addEventListener('click',e=>open('Put your logo here',`Email ${S.email} to sponsor Hook 'Em Hacks.`,e.currentTarget)));
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.pop'))only(null);if(!e.target.closest('#menu'))$('#menu').open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')only(null)});
+const box=$('#box');let opener=null;
+const open=(h,p,from)=>{opener=from||document.activeElement;$('#bh').textContent=h;$('#bp').textContent=p;box.showModal()};
+box.addEventListener('close',()=>{if(opener?.isConnected)opener.focus();opener=null});
+$('#bx').addEventListener('click',()=>box.close());box.addEventListener('click',e=>{const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()});
+$$('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#menu').open=false;const g=a.dataset.go;if(g==='top')return scrollTo({top:0});$('#d-'+g)?.scrollIntoView()}));
+mq.addEventListener('change',build);addEventListener('resize',()=>fitPad());build();
+}</script>
+</body></html>

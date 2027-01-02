@@ -19,6 +19,12 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    return {
+      // Serve the static Hook 'Em Hacks 2027 landing page (public/2027) at /2027.
+      beforeFiles: [{ source: '/2027', destination: '/2027/index.html' }],
+    }
+  },
 }
 
 export default nextConfig
